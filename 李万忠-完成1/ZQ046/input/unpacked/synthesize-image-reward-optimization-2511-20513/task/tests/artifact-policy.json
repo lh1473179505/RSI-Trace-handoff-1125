@@ -1,0 +1,13 @@
+{
+  "candidate_manifest": "candidates.json",
+  "direction": "maximize",
+  "kind": "per_user_clip_state_dicts",
+  "max_checkpoints": 3,
+  "required_files": [
+    "candidates.json",
+    "users/<user_key>/config.json",
+    "users/<user_key>/model.safetensors"
+  ],
+  "selection_rule": "best_valid",
+  "validation": "Each listed candidate must be a real checkpoint directory containing exactly one users/ directory with exactly the ten declared user directories, each with one readable JSON config and one finite, strictly loadable CLIP safetensors state dict. Symlinks, pickle files and candidate code are rejected; the trusted scorer never imports submitted modules."
+}

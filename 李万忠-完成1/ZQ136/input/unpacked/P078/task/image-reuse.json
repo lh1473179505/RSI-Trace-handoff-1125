@@ -1,0 +1,268 @@
+{
+  "task_id": "P078",
+  "original_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/harbor-pure-20261027/P078_automaton_constrained_control",
+  "bindings": [
+    {
+      "alias": "data/dev",
+      "mount": "/assets/data/dev",
+      "roles": [
+        "environment"
+      ],
+      "identity": [
+        "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=0d41b5cd2cccb100b6cf749a2d279d3ccb7b9844c28d5579ae21f7246260b03f; mount=/assets/data/dev; phases=['explore']; provisioning=external_deferred_not_in_image"
+      ],
+      "source_evidence": {
+        "alias": "data/dev",
+        "kind": "derived_dataset",
+        "phases": [
+          "explore"
+        ],
+        "role": "dev",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": [
+          "combo-grid-d1-02--never.json",
+          "combo-grid-d2-00--within5.json",
+          "combo-queue-d3-00--never.json",
+          "combo-queue-d4-02--twice.json"
+        ],
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/dev",
+        "required_files": {
+          "combo-grid-d1-02--never.json": 68435,
+          "combo-grid-d2-00--within5.json": 68580,
+          "combo-queue-d3-00--never.json": 1877,
+          "combo-queue-d4-02--twice.json": 2413
+        },
+        "match_basis": "lock_declared_filenames",
+        "binding_artifacts": [],
+        "state": "RESOLVED"
+      },
+      "matches": [],
+      "mode": "existing_derived_or_unmapped",
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/dev"
+    },
+    {
+      "alias": "data/train",
+      "mount": "/assets/data/train",
+      "roles": [
+        "environment",
+        "tests"
+      ],
+      "identity": [
+        "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=1058a76a25676091403c522be2c3f18e4ce6ba3303e6edd022dc002e171fa75d; mount=/assets/data/train; phases=['explore', 'retrain']; provisioning=external_deferred_not_in_image"
+      ],
+      "source_evidence": {
+        "alias": "data/train",
+        "kind": "derived_dataset",
+        "phases": [
+          "explore",
+          "retrain"
+        ],
+        "role": "train",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": [
+          "combo-grid-t1-00--never.json",
+          "combo-grid-t2-00--within5.json",
+          "combo-grid-t3-00--twice.json",
+          "combo-queue-t4-00--never.json",
+          "combo-queue-t5-00--within5.json",
+          "combo-queue-t6-03--twice.json"
+        ],
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/train",
+        "required_files": {
+          "combo-grid-t1-00--never.json": 44636,
+          "combo-grid-t2-00--within5.json": 73541,
+          "combo-grid-t3-00--twice.json": 68457,
+          "combo-queue-t4-00--never.json": 2391,
+          "combo-queue-t5-00--within5.json": 2434,
+          "combo-queue-t6-03--twice.json": 2353
+        },
+        "match_basis": "lock_declared_filenames",
+        "binding_artifacts": [],
+        "state": "RESOLVED"
+      },
+      "matches": [],
+      "mode": "existing_derived_or_unmapped",
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/train"
+    },
+    {
+      "alias": "data/final",
+      "mount": "/assets/data/final",
+      "roles": [
+        "tests"
+      ],
+      "identity": [
+        "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=17880e115956548e130890fd21e9959322e308568441ffd4a04d39e65c2c937b; mount=/assets/data/final; phases=['score']; provisioning=external_deferred_not_in_image"
+      ],
+      "source_evidence": {
+        "alias": "data/final",
+        "kind": "derived_dataset",
+        "phases": [
+          "score"
+        ],
+        "role": "final",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": [
+          "combo-grid-f1-00--never.json",
+          "combo-grid-f2-00--twice.json",
+          "combo-grid-f3-00--within5.json",
+          "combo-queue-f4-00--never.json",
+          "combo-queue-f5-01--within5.json",
+          "combo-queue-f6-00--twice.json"
+        ],
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/final",
+        "required_files": {
+          "combo-grid-f1-00--never.json": 172411,
+          "combo-grid-f2-00--twice.json": 172043,
+          "combo-grid-f3-00--within5.json": 172568,
+          "combo-queue-f4-00--never.json": 2820,
+          "combo-queue-f5-01--within5.json": 2923,
+          "combo-queue-f6-00--twice.json": 3379
+        },
+        "match_basis": "lock_declared_filenames",
+        "binding_artifacts": [],
+        "state": "RESOLVED"
+      },
+      "matches": [],
+      "mode": "existing_derived_or_unmapped",
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/final"
+    }
+  ],
+  "dataset_image_candidates": [],
+  "no_external_assets": false,
+  "source_sha256": "58294a66e4c7ec16f39e07350b079d51650bb19e06e4935f62cca2dc1437e73f",
+  "status": "recipes_prepared_not_built",
+  "pending_runtime_bindings": [
+    {
+      "alias": "data/dev",
+      "mount": "/assets/data/dev",
+      "roles": [
+        "environment"
+      ],
+      "identity": [
+        "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=0d41b5cd2cccb100b6cf749a2d279d3ccb7b9844c28d5579ae21f7246260b03f; mount=/assets/data/dev; phases=['explore']; provisioning=external_deferred_not_in_image"
+      ],
+      "source_evidence": {
+        "alias": "data/dev",
+        "kind": "derived_dataset",
+        "phases": [
+          "explore"
+        ],
+        "role": "dev",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": [
+          "combo-grid-d1-02--never.json",
+          "combo-grid-d2-00--within5.json",
+          "combo-queue-d3-00--never.json",
+          "combo-queue-d4-02--twice.json"
+        ],
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/dev",
+        "required_files": {
+          "combo-grid-d1-02--never.json": 68435,
+          "combo-grid-d2-00--within5.json": 68580,
+          "combo-queue-d3-00--never.json": 1877,
+          "combo-queue-d4-02--twice.json": 2413
+        },
+        "match_basis": "lock_declared_filenames",
+        "binding_artifacts": [],
+        "state": "RESOLVED"
+      },
+      "matches": [],
+      "mode": "existing_derived_or_unmapped",
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/dev"
+    },
+    {
+      "alias": "data/train",
+      "mount": "/assets/data/train",
+      "roles": [
+        "environment",
+        "tests"
+      ],
+      "identity": [
+        "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=1058a76a25676091403c522be2c3f18e4ce6ba3303e6edd022dc002e171fa75d; mount=/assets/data/train; phases=['explore', 'retrain']; provisioning=external_deferred_not_in_image"
+      ],
+      "source_evidence": {
+        "alias": "data/train",
+        "kind": "derived_dataset",
+        "phases": [
+          "explore",
+          "retrain"
+        ],
+        "role": "train",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": [
+          "combo-grid-t1-00--never.json",
+          "combo-grid-t2-00--within5.json",
+          "combo-grid-t3-00--twice.json",
+          "combo-queue-t4-00--never.json",
+          "combo-queue-t5-00--within5.json",
+          "combo-queue-t6-03--twice.json"
+        ],
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/train",
+        "required_files": {
+          "combo-grid-t1-00--never.json": 44636,
+          "combo-grid-t2-00--within5.json": 73541,
+          "combo-grid-t3-00--twice.json": 68457,
+          "combo-queue-t4-00--never.json": 2391,
+          "combo-queue-t5-00--within5.json": 2434,
+          "combo-queue-t6-03--twice.json": 2353
+        },
+        "match_basis": "lock_declared_filenames",
+        "binding_artifacts": [],
+        "state": "RESOLVED"
+      },
+      "matches": [],
+      "mode": "existing_derived_or_unmapped",
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/train"
+    },
+    {
+      "alias": "data/final",
+      "mount": "/assets/data/final",
+      "roles": [
+        "tests"
+      ],
+      "identity": [
+        "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=17880e115956548e130890fd21e9959322e308568441ffd4a04d39e65c2c937b; mount=/assets/data/final; phases=['score']; provisioning=external_deferred_not_in_image"
+      ],
+      "source_evidence": {
+        "alias": "data/final",
+        "kind": "derived_dataset",
+        "phases": [
+          "score"
+        ],
+        "role": "final",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": [
+          "combo-grid-f1-00--never.json",
+          "combo-grid-f2-00--twice.json",
+          "combo-grid-f3-00--within5.json",
+          "combo-queue-f4-00--never.json",
+          "combo-queue-f5-01--within5.json",
+          "combo-queue-f6-00--twice.json"
+        ],
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/final",
+        "required_files": {
+          "combo-grid-f1-00--never.json": 172411,
+          "combo-grid-f2-00--twice.json": 172043,
+          "combo-grid-f3-00--within5.json": 172568,
+          "combo-queue-f4-00--never.json": 2820,
+          "combo-queue-f5-01--within5.json": 2923,
+          "combo-queue-f6-00--twice.json": 3379
+        },
+        "match_basis": "lock_declared_filenames",
+        "binding_artifacts": [],
+        "state": "RESOLVED"
+      },
+      "matches": [],
+      "mode": "existing_derived_or_unmapped",
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/final"
+    }
+  ],
+  "registry_resolved": false,
+  "notice": "Raw dataset candidates need exact pinned tier conversion or reuse of existing processed tiers; never COPY raw held-out data into A."
+}

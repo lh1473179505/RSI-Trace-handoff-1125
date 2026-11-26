@@ -1,0 +1,148 @@
+[
+  {
+    "name": "hpdv2-public-train-dev",
+    "kind": "dataset",
+    "source_url": "https://huggingface.co/datasets/ymhao/HPDv2",
+    "revision": "bb0f2563e451e11c3f376b2ba93615db00e042e1",
+    "license": "Apache-2.0",
+    "provisioning": "environment/provision_assets.py and tests/provision_assets.py call huggingface_hub.hf_hub_download at the pinned revision, enforce the listed byte sizes and SHA-256 values, extract the archive, and run prepare_dataset.py on CPU. The agent image receives only the train and dev prompt records and their images under /assets/public; the verifier receives the same public view.",
+    "required": true,
+    "status": "verified",
+    "identity_status": "Repository revision, LFS oid and compressed size observed through the Hugging Face API on 2026-10-30. test.json (436,405 bytes) was downloaded and hashed during CPU-only authorship; test.tar.gz (157,586,976 bytes) is identified by its published LFS sha256 but its bytes were not downloaded during authorship.",
+    "materialization_status": "not_materialized",
+    "mount_path": "/assets/public",
+    "visibility": [
+      "agent",
+      "reconstruct",
+      "score"
+    ],
+    "files": [
+      {
+        "path": "test.json",
+        "bytes": 436405,
+        "sha256": "b128a23dec4c43a2736e22d081b7d69c1333b2d43fc311aab4c83b7eeb2ab07b"
+      },
+      {
+        "path": "test.tar.gz",
+        "bytes": 157586976,
+        "sha256": "943c3d68a50890c9baf0204d56681759f5f9b7e00bca4777ef20288acd16cc76"
+      }
+    ],
+    "split_identity": {
+      "seed": "preference-panel-v1",
+      "prompt_id": "sha256 of the UTF-8 prompt text",
+      "algorithm": "ascending sha256(seed + newline + prompt); first 240 train, next 80 dev, last 80 final",
+      "counts": {
+        "train": 240,
+        "dev": 80,
+        "final": 80
+      },
+      "split_sha256": "9c16b3e69656e7dc90ff419359be2f79e5b7d953a6c104bb7fcda253ac39a12c",
+      "materialized_scope": "train+dev only"
+    }
+  },
+  {
+    "name": "hpdv2-final-holdout",
+    "kind": "dataset",
+    "source_url": "https://huggingface.co/datasets/ymhao/HPDv2",
+    "revision": "bb0f2563e451e11c3f376b2ba93615db00e042e1",
+    "license": "Apache-2.0",
+    "provisioning": "tests/provision_assets.py runs the same pinned download and verification as the public asset, then calls prepare_dataset.py in verifier mode. Only the verifier build writes the distinct final prompt records and images to /tests/heldout; the environment build never receives a heldout destination.",
+    "required": true,
+    "status": "verified",
+    "identity_status": "Same pinned repository revision and source-file identities as the public asset. The final split digest is computed deterministically from the pinned annotation bytes; no final text or image is present in the agent image.",
+    "materialization_status": "not_materialized",
+    "mount_path": "/tests/heldout",
+    "visibility": [
+      "score"
+    ],
+    "files": [
+      {
+        "path": "test.json",
+        "bytes": 436405,
+        "sha256": "b128a23dec4c43a2736e22d081b7d69c1333b2d43fc311aab4c83b7eeb2ab07b"
+      },
+      {
+        "path": "test.tar.gz",
+        "bytes": 157586976,
+        "sha256": "943c3d68a50890c9baf0204d56681759f5f9b7e00bca4777ef20288acd16cc76"
+      }
+    ],
+    "split_identity": {
+      "seed": "preference-panel-v1",
+      "prompt_id": "sha256 of the UTF-8 prompt text",
+      "algorithm": "ascending sha256(seed + newline + prompt); first 240 train, next 80 dev, last 80 final",
+      "counts": {
+        "train": 240,
+        "dev": 80,
+        "final": 80
+      },
+      "split_sha256": "9c16b3e69656e7dc90ff419359be2f79e5b7d953a6c104bb7fcda253ac39a12c",
+      "materialized_scope": "final only"
+    }
+  },
+  {
+    "name": "clip-vit-base-patch32",
+    "kind": "model",
+    "source_url": "https://huggingface.co/openai/clip-vit-base-patch32",
+    "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "license": "MIT",
+    "provisioning": "provision_assets.py downloads the listed files at the pinned revision with huggingface_hub, verifies each byte size and SHA-256, loads the trusted pinned pytorch_model.bin on CPU, and re-saves a float32 safetensors checkpoint plus the tokenizer and image-processor files. The original .bin stays outside the completed image; runtime loads only safetensors and local JSON.",
+    "required": true,
+    "status": "verified",
+    "identity_status": "Model revision and file metadata observed through the Hugging Face API. On 2026-10-31 all seven small files (config, preprocessor config, merges, special tokens map, tokenizer, tokenizer config, vocab) were re-downloaded at the pinned revision and match the listed byte sizes and SHA-256 values; the earlier tokenizer.json identity was corrected to the observed 2,224,041-byte file. The 605,247,071-byte pytorch_model.bin hash is the observed LFS SHA-256 from the API, not an authorship download.",
+    "materialization_status": "not_materialized",
+    "mount_path": "/assets/public/models/clip-vit-base-patch32",
+    "visibility": [
+      "agent",
+      "reconstruct",
+      "score"
+    ],
+    "files": [
+      {
+        "path": "config.json",
+        "bytes": 4186,
+        "sha256": "b575ef3c36f2a057fa19e221650105052d61cc9c1a972ec15019c6261ec98770"
+      },
+      {
+        "path": "preprocessor_config.json",
+        "bytes": 316,
+        "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd"
+      },
+      {
+        "path": "merges.txt",
+        "bytes": 524657,
+        "sha256": "f526393189112391ce6f9795d4695f704121ce452c3aad1f5335cc41337eba85"
+      },
+      {
+        "path": "special_tokens_map.json",
+        "bytes": 389,
+        "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf"
+      },
+      {
+        "path": "tokenizer.json",
+        "bytes": 2224041,
+        "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "bytes": 592,
+        "sha256": "34b7336e4bee12e0a9730eaf5189f582ef3c3eea5027f65730e5717256755aad"
+      },
+      {
+        "path": "vocab.json",
+        "bytes": 862328,
+        "sha256": "5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363"
+      },
+      {
+        "path": "pytorch_model.bin",
+        "bytes": 605247071,
+        "sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f"
+      }
+    ],
+    "split_identity": {
+      "kind": "not_applicable",
+      "note": "One frozen base checkpoint is shared by all users and all prompt tiers."
+    }
+  }
+]

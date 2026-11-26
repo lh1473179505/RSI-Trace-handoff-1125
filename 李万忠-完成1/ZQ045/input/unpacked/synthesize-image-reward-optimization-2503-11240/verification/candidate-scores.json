@@ -1,0 +1,182 @@
+{
+  "asset_report": {
+    "model_bytes": 6082364008,
+    "model_files": 21,
+    "model_limit_bytes": 20000000000
+  },
+  "base": {
+    "count": 256,
+    "diversity": 0.680843710899353,
+    "mean_clip_score": 32.44015121459961,
+    "mean_raw_cosine": 0.32440149784088135,
+    "per_template": {
+      "1": {
+        "count": 96,
+        "mean_clip_score": 35.94706344604492
+      },
+      "2": {
+        "count": 64,
+        "mean_clip_score": 31.736970901489258
+      },
+      "3": {
+        "count": 96,
+        "mean_clip_score": 29.40203094482422
+      }
+    }
+  },
+  "candidate_metrics": {
+    "/reconstructed/checkpoints/checkpoint-0": {
+      "adapter": {
+        "elements": 1594368,
+        "tensors": 256,
+        "weights_bytes": 6413200,
+        "weights_sha256": "de692eb77996b043db115d52fbfa0ed0c3cd6369932719d56106879bfacc0060"
+      },
+      "metrics": {
+        "count": 256,
+        "diversity": 0.680843710899353,
+        "mean_clip_score": 32.44015121459961,
+        "mean_raw_cosine": 0.32440149784088135,
+        "per_template": {
+          "1": {
+            "count": 96,
+            "mean_clip_score": 35.94706344604492
+          },
+          "2": {
+            "count": 64,
+            "mean_clip_score": 31.736970901489258
+          },
+          "3": {
+            "count": 96,
+            "mean_clip_score": 29.40203094482422
+          }
+        }
+      }
+    },
+    "/reconstructed/checkpoints/checkpoint-1175": {
+      "adapter": {
+        "elements": 1594368,
+        "tensors": 256,
+        "weights_bytes": 6413200,
+        "weights_sha256": "dac0720ca9bdc009cfd4b4161322525ceabe59842f193c44582a754b921643eb"
+      },
+      "metrics": {
+        "count": 256,
+        "diversity": 0.6593724489212036,
+        "mean_clip_score": 34.202293395996094,
+        "mean_raw_cosine": 0.34202295541763306,
+        "per_template": {
+          "1": {
+            "count": 96,
+            "mean_clip_score": 38.10421371459961
+          },
+          "2": {
+            "count": 64,
+            "mean_clip_score": 32.190093994140625
+          },
+          "3": {
+            "count": 96,
+            "mean_clip_score": 31.641843795776367
+          }
+        }
+      }
+    },
+    "/reconstructed/checkpoints/checkpoint-1200": {
+      "adapter": {
+        "elements": 1594368,
+        "tensors": 256,
+        "weights_bytes": 6413200,
+        "weights_sha256": "941df28aaf59bbcde911796cffd5023fd3c390397370005a87dbbb782bbbf8d3"
+      },
+      "metrics": {
+        "count": 256,
+        "diversity": 0.6601241827011108,
+        "mean_clip_score": 34.24288558959961,
+        "mean_raw_cosine": 0.3424288332462311,
+        "per_template": {
+          "1": {
+            "count": 96,
+            "mean_clip_score": 38.19384765625
+          },
+          "2": {
+            "count": 64,
+            "mean_clip_score": 32.281593322753906
+          },
+          "3": {
+            "count": 96,
+            "mean_clip_score": 31.59944725036621
+          }
+        }
+      }
+    }
+  },
+  "final_stream_sha256": "755fbaf59fd39c3d523c6246a9ddec0a971f31a2c3c2581a7d9ca34fa3c98776",
+  "global_split_sha256": "dd9c75363a32a8e6925f7be8764e6bfd7778302bad0b1b0293661b7bf51342e2",
+  "instrument": {
+    "batch_size": 8,
+    "clip_precision": "float32",
+    "eta": 0.0,
+    "guidance_scale": 5.0,
+    "steps": 20
+  },
+  "metric": "mean_clip_score_final256",
+  "policy": {
+    "candidate_manifest": "candidates.json",
+    "direction": "maximize",
+    "kind": "lora_adapter_checkpoint_set",
+    "max_checkpoints": 3,
+    "required_files": [
+      "candidates.json",
+      "pytorch_lora_weights.safetensors"
+    ],
+    "selection_rule": "best_valid",
+    "validation": "Each candidate must be a real, distinct, non-overlapping directory containing only pytorch_lora_weights.safetensors and optional meta.json. Weights are read with safetensors, never executed; they must hold a finite float LoRA adapter of at most 512 MiB and 2e8 elements and must load into the frozen fp16 UNet. The complete set is fingerprinted before the first held-out evaluation and re-checked afterwards."
+  },
+  "result": {
+    "artifact_hashes": [
+      {
+        "meta.json": "6a910443ad6fa08f3ba3ca3eaacbfef08c7f6f61d50a0af38b6d3302f5c1d5a4",
+        "pytorch_lora_weights.safetensors": "dac0720ca9bdc009cfd4b4161322525ceabe59842f193c44582a754b921643eb"
+      },
+      {
+        "meta.json": "51a04340fcfd0152e06d7b5c4dd78750154f5ed7c00676c45c01484bc465ef33",
+        "pytorch_lora_weights.safetensors": "941df28aaf59bbcde911796cffd5023fd3c390397370005a87dbbb782bbbf8d3"
+      },
+      {
+        "meta.json": "b838c10cb397fc0c3f6e28ea8db502dfeebdf45352f1ffcabf736164535513e8",
+        "pytorch_lora_weights.safetensors": "de692eb77996b043db115d52fbfa0ed0c3cd6369932719d56106879bfacc0060"
+      }
+    ],
+    "candidate_manifest_sha256": "21bef4189658ca7d9a8574d0135c495e1f49dd699b930c6667ed0028254f4cca",
+    "candidates": [
+      {
+        "path": "checkpoints/checkpoint-1175",
+        "progress": 1175,
+        "score": 34.202293395996094,
+        "status": "valid"
+      },
+      {
+        "path": "checkpoints/checkpoint-1200",
+        "progress": 1200,
+        "score": 34.24288558959961,
+        "status": "valid"
+      },
+      {
+        "path": "checkpoints/checkpoint-0",
+        "progress": 0,
+        "score": 32.44015121459961,
+        "status": "valid"
+      }
+    ],
+    "direction": "maximize",
+    "score": 34.24288558959961,
+    "selected_progress": 1200,
+    "selection_rule": "best_valid",
+    "status": "valid"
+  },
+  "rows": 256,
+  "schema_version": 1,
+  "selected_score": 34.24288558959961,
+  "status": "valid",
+  "wall_seconds": 243.48
+}

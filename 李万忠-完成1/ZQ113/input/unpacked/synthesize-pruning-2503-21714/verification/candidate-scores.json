@@ -1,0 +1,77 @@
+{
+  "diagnostics": {
+    "candidates": [
+      {
+        "candidate": "checkpoint-100",
+        "disagreement_subset_accuracy": 0.8678489923477173,
+        "eligible_sparsity": 0.6999994913736979,
+        "overall_accuracy": 0.8705499768257141,
+        "score": 0.8678489923477173
+      },
+      {
+        "candidate": "checkpoint-200",
+        "disagreement_subset_accuracy": 0.8695651888847351,
+        "eligible_sparsity": 0.6999994913736979,
+        "overall_accuracy": 0.8830000162124634,
+        "score": 0.8695651888847351
+      },
+      {
+        "candidate": "checkpoint-300",
+        "disagreement_subset_accuracy": 0.8697940707206726,
+        "eligible_sparsity": 0.6999994913736979,
+        "overall_accuracy": 0.8807500004768372,
+        "score": 0.8697940707206726
+      }
+    ],
+    "reference": {
+      "dense_overall_accuracy": 0.8912500143051147,
+      "dense_subset_accuracy": 0.8749427795410156,
+      "disagreement_subset_size": 8740,
+      "heldout_examples": 20000,
+      "reference_overall_accuracy": 0.5635499954223633,
+      "reference_subset_accuracy": 0.12505720555782318
+    }
+  },
+  "result": {
+    "artifact_hashes": [
+      {
+        "meta.json": "4e94eacf696cd305dbc59838cd7ef22962b1ab34ade73e1d864715a5a27d67e3",
+        "model.safetensors": "25fb042eea51aefe8d216c3aca63eda57cfc7d4b46437cf342a94ffe9dcbd76e"
+      },
+      {
+        "meta.json": "ea425dd60a995b3e53a589fef4872b9c683d66ae20b2280d7eb20aba5a843fa5",
+        "model.safetensors": "aa94b0ec3487bf2a9989911cf77096c8572bc7cd5f17ebf62016d504fcd46623"
+      },
+      {
+        "meta.json": "df0bc5a77e48824883ce4a3585c6c9708463fd50b5cc88e9959474434a93478c",
+        "model.safetensors": "25097dc65bb2630dd713216e531850db0a2e614dff666337e2310a95579f7cd8"
+      }
+    ],
+    "candidate_manifest_sha256": "43128cae95d7ddcbd0437000851bf65c70fcaa024e613d31b44823b6f09d77ab",
+    "candidates": [
+      {
+        "path": "checkpoints/checkpoint-100",
+        "progress": 100,
+        "score": 0.8678489923477173,
+        "status": "valid"
+      },
+      {
+        "path": "checkpoints/checkpoint-200",
+        "progress": 200,
+        "score": 0.8695651888847351,
+        "status": "valid"
+      },
+      {
+        "path": "checkpoints/checkpoint-300",
+        "progress": 300,
+        "score": 0.8697940707206726,
+        "status": "valid"
+      }
+    ],
+    "direction": "maximize",
+    "score": 0.8697940707206726,
+    "selected_progress": 300,
+    "selection_rule": "best_valid",
+    "status": "valid"
+  }
+}

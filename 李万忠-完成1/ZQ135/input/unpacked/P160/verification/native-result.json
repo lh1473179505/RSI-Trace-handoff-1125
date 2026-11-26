@@ -1,0 +1,138 @@
+{
+    "id": "023fdc4e-b56d-45c1-9d50-20bbe862a50c",
+    "task_name": "rsi-harbor/p160-budgeted-compliance-judging",
+    "trial_name": "task-d7947a__D6VzXd2",
+    "trial_uri": "file:///outputs/paperloop-jobs/ade7c9e0-1aae-484c-96ec-ac4092631bb5/task-d7947a_20261103_164543_r0/task-d7947a__D6VzXd2",
+    "task_id": {
+        "path": "tasks/task-d7947a"
+    },
+    "source": "tasks",
+    "task_checksum": "ad2c66e577f2e434b30d38d0156bb3337991406a770fe48a4cc82f0edd281baf",
+    "config": {
+        "task": {
+            "path": "tasks/task-d7947a",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "tasks"
+        },
+        "trial_name": "task-d7947a__D6VzXd2",
+        "trials_dir": "/outputs/paperloop-jobs/ade7c9e0-1aae-484c-96ec-ac4092631bb5/task-d7947a_20261103_164543_r0",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 1.0,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "nop",
+            "import_path": null,
+            "model_name": "kimi-k3.1-pro-model_identity_0002",
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": 14400.0,
+            "override_setup_timeout_sec": 3600.0,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [
+                "192.0.2.5"
+            ],
+            "kwargs": {
+                "server_ip": "192.0.2.5",
+                "api_url": "http://192.0.2.5:8081/v1/chat/completions",
+                "temperature": 1,
+                "max_new_tokens": 128000,
+                "max_model_length": 327680,
+                "top_k": 50,
+                "top_p": 1,
+                "normalize_cch": true,
+                "max_episodes": 100,
+                "parser_name": "json",
+                "autocompact_pct_override": 55,
+                "trajectory_replay": "off",
+                "task_id": "task-d7947a"
+            },
+            "mcp_servers": []
+        },
+        "environment": {
+            "type": null,
+            "import_path": "harbor_v2.environments.sandbox:MTSandboxEnvironment",
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {
+                "sandbox_gpu_type": "H800-80G",
+                "sandbox_gpu_count": 1,
+                "global_call_timeout": 1800,
+                "start_retry_attempts": 3,
+                "start_retry_interval_sec": 30
+            },
+            "extra_allowed_hosts": [
+                "192.0.2.5"
+            ]
+        },
+        "verifier": {
+            "override_timeout_sec": 66600.0,
+            "max_timeout_sec": null,
+            "import_path": "harbor_v2.verifier.mt_verifier:MTVerifier",
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "job_id": "7d0f71b4-3692-413a-8712-7f2a752b8273"
+    },
+    "agent_info": {
+        "name": "nop",
+        "version": "1.0.0",
+        "model_info": {
+            "name": "kimi-k3.1-pro-model_identity_0002",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.72125
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-11-03T08:45:44.320479Z",
+    "finished_at": "2026-11-03T09:42:37.046934Z",
+    "environment_setup": {
+        "started_at": "2026-11-03T08:45:44.387114Z",
+        "finished_at": "2026-11-03T08:46:35.574698Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-11-03T08:46:40.381709Z",
+        "finished_at": "2026-11-03T08:46:40.381803Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-11-03T08:46:51.661592Z",
+        "finished_at": "2026-11-03T08:46:51.661710Z"
+    },
+    "verifier": {
+        "started_at": "2026-11-03T08:47:04.202073Z",
+        "finished_at": "2026-11-03T09:42:37.046847Z"
+    },
+    "step_results": null
+}

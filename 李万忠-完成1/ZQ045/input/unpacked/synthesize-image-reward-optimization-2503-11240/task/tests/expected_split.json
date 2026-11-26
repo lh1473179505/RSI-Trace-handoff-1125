@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "public_split_sha256": "987a7d198d93a9b61b440ea7ddcaf44160d95b3fca6589223139ed574313ab60",
+  "global_split_sha256": "dd9c75363a32a8e6925f7be8764e6bfd7778302bad0b1b0293661b7bf51342e2",
+  "final_stream_sha256": "755fbaf59fd39c3d523c6246a9ddec0a971f31a2c3c2581a7d9ca34fa3c98776",
+  "counts": {"train": 125, "dev": 64, "final": 256}
+}

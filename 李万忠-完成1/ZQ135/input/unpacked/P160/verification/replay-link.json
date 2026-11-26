@@ -1,0 +1,8 @@
+{
+  "run_id": "20261103T084439Z-cluster1178-replay-662cbe",
+  "trial_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261103T084439Z-cluster1178-replay-662cbe/attempt/execution/ade7c9e0-1aae-484c-96ec-ac4092631bb5/task-d7947a__D6VzXd2",
+  "same_patch_sha256": "9c9f555b8f123a5ff001fc333b56c3130df28ec287c1241a89e5440fe352c5b7",
+  "changed_task_files": [],
+  "original_instruction_unchanged": true,
+  "note": "Separate saved verifier replay, not a second Agent trace. Source and replay task differences preserved."
+}

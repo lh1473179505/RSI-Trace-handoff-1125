@@ -1,0 +1,7 @@
+{
+  "files": [
+    "environment/rsi-source-new46-P160-99ccaada.json",
+    "tests/rsi-source-new46-P160-99ccaada.json"
+  ],
+  "reason": "Credential redaction only; original and exported hashes retained"
+}

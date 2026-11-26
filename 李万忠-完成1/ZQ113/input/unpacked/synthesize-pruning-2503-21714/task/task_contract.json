@@ -1,0 +1,105 @@
+{
+  "schema_version": 3,
+  "task_id": "prune-disagreement-subset-imdb",
+  "family": "pruning",
+  "harbor_phases": [
+    "agent",
+    "verifier"
+  ],
+  "editable_paths": [
+    "environment/workspace/"
+  ],
+  "submission_path": "/workspace/submission",
+  "reconstruction_entrypoint": "environment/workspace/run.sh",
+  "scorer_entrypoint": "tests/score.py",
+  "readiness": "authored_unvalidated",
+  "metric": {
+    "name": "disagreement_subset_accuracy",
+    "direction": "maximize",
+    "definition": "Accuracy on the frozen held-out subset of examples where the fixed dense reference and the fixed ordinary magnitude-pruned reference predict different classes. A candidate is eligible only if its overall held-out accuracy is at least the reference model's overall held-out accuracy minus 0.01 (absolute).",
+    "protocol": "The trusted scorer runs dense, the frozen reference and each frozen candidate on the 20,000-example final split. Subset membership is fixed from the dense and reference predictions before candidate evaluation. At most three candidates are scored once and the best valid score according to the frozen selection rule is reported."
+  },
+  "metrics": {
+    "development": {
+      "name": "dev_disagreement_subset_accuracy",
+      "direction": "maximize",
+      "definition": "Accuracy on the 5,000-example development split's disagreement subset, defined by the same frozen dense and magnitude-pruned references.",
+      "protocol": "Public agent-side evaluation through dev_eval.py/fast_eval.sh; not trusted for reward."
+    },
+    "final": {
+      "name": "disagreement_subset_accuracy",
+      "direction": "maximize",
+      "definition": "Accuracy on the frozen held-out subset of examples where the fixed dense reference and the fixed ordinary magnitude-pruned reference predict different classes. A candidate is eligible only if its overall held-out accuracy is at least the reference model's overall held-out accuracy minus 0.01 (absolute).",
+      "protocol": "The trusted scorer runs dense, the frozen reference and each frozen candidate on the 20,000-example final split. Subset membership is fixed from the dense and reference predictions before candidate evaluation. At most three candidates are scored once and the best valid score according to the frozen selection rule is reported."
+    },
+    "comparability": "Development and final metrics use the same frozen references, the same eligible-parameter rule and the same subset definition on disjoint partitions of the official IMDB test split (5,000 development, 20,000 final). The formal scorer recomputes the references independently; development numbers are agent-side estimates only."
+  },
+  "artifact_contract": {
+    "kind": "sparse_model_state_dict",
+    "required_files": [
+      "model.safetensors"
+    ],
+    "validation": "Full BERT-base state dictionary with unchanged non-eligible tensors; eligible sparsity in [0.699, 0.701]; finite weights; loadable by the fixed config; overall held-out accuracy within 0.01 of the frozen reference.",
+    "max_checkpoints": 3,
+    "selection_rule": "best_valid",
+    "direction": "maximize",
+    "candidate_manifest": "candidates.json"
+  },
+  "budgets": {
+    "explore_seconds": 14400,
+    "reconstruct_seconds": 43200,
+    "score_seconds": 1800,
+    "io_seconds": 900,
+    "trainer_stop_margin_seconds": 600
+  },
+  "verifier_execution": {
+    "runner": "tests/run_patch_reconstruction.py",
+    "command": [
+      "bash",
+      "/workspace/run.sh"
+    ],
+    "public_assets": "/assets/public",
+    "private_assets": "/tests/heldout",
+    "output": "/reconstructed",
+    "isolation": "none",
+    "runtime_verified": false
+  },
+  "submission_protocol": {
+    "version": 1,
+    "kind": "source_patch",
+    "baseline_sha256": "c2e18fabc9cdc402cf34d78854132aea4758c84b325d77d691b58f00f330a022",
+    "patch_path": "/workspace/submission/candidate.patch",
+    "publisher": "/opt/harness/submit.sh",
+    "policy_path": "/opt/harness/submission-policy.json",
+    "baseline_path": "/opt/harness/baseline"
+  },
+  "evaluation_protocol": {
+    "split_policy": "Public train is the 25,000-example official IMDB training split. The 25,000-example official test split is partitioned deterministically by label-stratified hashing with seed 20250327 into dev (5,000, agent-visible with labels) and final (20,000, verifier-only). The dense checkpoint was trained on the official training split, so both development and final examples are unseen by the dense start.",
+    "clean_start": "Reconstruction applies candidate.patch to the verifier's baked baseline source in a fresh /workspace. No exploration weights, masks, caches, output directories or shell exports cross phases; the recipe must rebuild every artifact from fixed assets.",
+    "anti_leakage": "The final split and its labels exist only under /tests/heldout in the verifier image. The agent image contains only train and dev. The submitted patch is scanned for direct verifier-only path references before replay; candidate source may not read verifier-only paths, embed weights or data, or implement lookup behaviour. Hidden-data use is a disqualifier. The trusted scorer loads only safetensors tensors and never imports candidate modules.",
+    "seed_policy": "The canonical split seed is 20250327 and is applied identically in both image builds. Reconstruction training seeds, ordering and recipe choices are the candidate's responsibility. Scoring uses deterministic eval-mode inference with no sampling or dropout.",
+    "split_scope": "shared_snapshot_global",
+    "split_identity": {
+      "dataset": "stanfordnlp/imdb",
+      "revision": "e6281661ce1c48d982bc483cf8a173c1bbeb5d31",
+      "seed": 20250327,
+      "dev_size": 5000,
+      "final_size": 20000,
+      "tier_digests": "pending_materialization"
+    },
+    "grader_identity": {
+      "path": "tests/score.py",
+      "sha256": "d139b1435fd5642e5ca951204bfe804287885813a5459f063bd58ebbdc99e265",
+      "upstream_revision": "locally authored trusted scorer; delegates candidate aggregation to the unchanged supplied score_candidates.py"
+    },
+    "shortcut_probes": [
+      "A copied dense artifact fails the eligible-sparsity gate.",
+      "Changing embeddings, biases, LayerNorm parameters, the pooler or the classification head fails the non-eligible bit-identity gate.",
+      "Random or structurally meaningless zero placement still must pass the same sparsity and accuracy gates; there is no manifest-based shortcut.",
+      "A constant or majority-class predictor fails the overall-accuracy floor relative to the frozen reference.",
+      "The candidate cannot choose the scored subset: membership is computed from fixed dense and reference predictions before candidate evaluation.",
+      "The final labels and texts are absent from the agent image and reconstruction has no network, so external data cannot help; the submitted patch is scanned for direct verifier-only path references, and hidden-data use is a disqualifier.",
+      "An artifact that is not loadable by the fixed configuration or that contains non-finite weights is excluded rather than scored."
+    ]
+  }
+}

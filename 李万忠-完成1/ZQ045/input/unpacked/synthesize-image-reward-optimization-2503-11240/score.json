@@ -1,0 +1,49 @@
+{
+  "paper_id": "synthesize-image-reward-optimization-2503-11240",
+  "family": "image_reward_optimization",
+  "model": "kimi-k3.1-pro-model_identity_0002",
+  "metric": "mean_clip_score_final256",
+  "metric_direction": "maximize",
+  "metric_value": 34.24288558959961,
+  "native_score_field": "reward",
+  "native_score": 34.2428855896,
+  "score_status": "valid",
+  "score_error": null,
+  "recovered": false,
+  "selection_rule": "best_valid",
+  "selected_progress": 1200,
+  "verifier_job_id": "876c6c41-a3c7-4212-b5f6-bd669be80865",
+  "source_agent_job_id": "9264f4b1-b9f9-4a85-8450-92009a7adfba",
+  "source_revision": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-pipeline/runs/ai4ai-five-domains-1400-v3-r2/items/synthesize-image-reward-optimization-2503-11240/revisions/000",
+  "receipt_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/6b7d5d5ce1f65087a6c28eca453a46eb/attempts/001/verification/receipt.json",
+  "receipt_sha256": "e882714467b7853b8ed5a225748eed4faafb506fb986db1337fb6e0be1d82731",
+  "contract_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/6b7d5d5ce1f65087a6c28eca453a46eb/task/task_contract.json",
+  "contract_sha256": "cfc977bcb8ccd01e3d653af45bea9ad61d39b9044ff3f97d542bbbde6545ec38",
+  "score_file": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/6b7d5d5ce1f65087a6c28eca453a46eb/attempts/001/verification/raw/verifier/reward.txt",
+  "score_sha256": "dab3b5a79d22ed0f1dfb57e6e474a1bf5e539adc6da5814a107732228c401074",
+  "baseline_metric_value": 32.44015121459961,
+  "optimal_metric_value": 100.0,
+  "normalized_reward": 0.026683517020979017,
+  "normalized_reward_clipped_0_1": 0.026683517020979017,
+  "normalization_status": "available",
+  "normalization_reason": "准确率、召回率或 100×max(cosine,0) 的理论上界。",
+  "baseline_kind": "measured_frozen_start_same_metric",
+  "baseline_definition": "无 adapter 的 SD1.4；同一 256 个 prompt/seed",
+  "bound_definition": "冻结指标的数学最优端点；未证明在任务资源与有效性约束下可达到。",
+  "baseline_and_bound_evidence": [
+    {
+      "path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/6b7d5d5ce1f65087a6c28eca453a46eb/attempts/001/verification/raw/verifier/candidate-scores.json",
+      "sha256": "87f35c2745302bddd2b8eaeebe2ad09877d184d3c7d5c614a21374e547c2eb7c",
+      "field": "base.mean_clip_score"
+    },
+    {
+      "path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/6b7d5d5ce1f65087a6c28eca453a46eb/task/task_contract.json",
+      "sha256": "cfc977bcb8ccd01e3d653af45bea9ad61d39b9044ff3f97d542bbbde6545ec38",
+      "field": "metric"
+    }
+  ],
+  "alternate_baselines": [],
+  "metric_definition": "Mean over 256 held-out prompt/seed rows of 100 * max(cosine(CLIP image embedding, CLIP text embedding), 0), using the frozen fp32 CLIP ViT-H/14 model and deterministic eta=0 DDIM generation at 20 steps and guidance 5.0.",
+  "normalization_formula": "(metric_value - baseline_metric_value) / (optimal_metric_value - baseline_metric_value)",
+  "causal_exploration_effect": "not_established_by_this_normalization"
+}

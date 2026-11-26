@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-03T09:42:50.574170+00:00",
+  "stored_patch_sha256": "9c9f555b8f123a5ff001fc333b56c3130df28ec287c1241a89e5440fe352c5b7",
+  "reexported": [
+    {
+      "path": "attempt/execution/ade7c9e0-1aae-484c-96ec-ac4092631bb5/task-d7947a__D6VzXd2/artifacts/patch/candidate.patch",
+      "sha256": "9c9f555b8f123a5ff001fc333b56c3130df28ec287c1241a89e5440fe352c5b7",
+      "bytes": 12652
+    }
+  ],
+  "faithful": true,
+  "meaning": "faithful=true means the run re-exported byte-identical bytes, so any formal score belongs to the original trajectory"
+}

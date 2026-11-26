@@ -1,0 +1,77 @@
+{
+  "budget_steps": 120000,
+  "build_version": "automaton-constrained-v1",
+  "builder": "environment/build_env_assets.py",
+  "cross_tier_dynamics_overlap": {
+    "dev|final": 0,
+    "dev|train": 0,
+    "final|train": 0
+  },
+  "dev_combo_count": 4,
+  "dev_dynamics_keys": [
+    "5eccf02e298bf76e353e8e99cc5e6bc4266baa3b7276cfd6aa5d921af0dad30c",
+    "4d6a0e01ba41a1094d3829ad9276d421113dacec30798c512df3bbd61bd9346f",
+    "55d269b4141c64b7123ba5d733650b9190565867b7888ab521791101400a823e",
+    "7fa6c46f90b8f468ed304bc04ed96f17a30f2f42475501e78b60ddd3d4773385"
+  ],
+  "dev_files": {
+    "combo-grid-d1-02--never.json": "06e8f09f21e4bf9f7ff20ef90e228bb4ff56dd639d477afe5b9fc2800fbbe163",
+    "combo-grid-d2-00--within5.json": "c4f3f7bd27e86547e2f611e24b699c9e7170e349f374f9f3554d7535deaa913e",
+    "combo-queue-d3-00--never.json": "bc3c53b4adcca04d9e48d32b516e332830818ee001bda2df4aabb8c0cd37bfef",
+    "combo-queue-d4-02--twice.json": "f1149aaa757b5472556c2975ac91f9997bbfa861622d97dbcc752cfd08532fe6"
+  },
+  "dev_manifest_sha256": "c5ad6c9843f3076b7db985281e1038c51e337347eb3bab1ac6d35ae8fba24acb",
+  "dev_membership_digest": "0d41b5cd2cccb100b6cf749a2d279d3ccb7b9844c28d5579ae21f7246260b03f",
+  "dev_seeds": [
+    1623217425,
+    1886098951
+  ],
+  "final_combo_count": 6,
+  "final_dynamics_keys": [
+    "e4b55b59eaad65bd98e8b2d004db821b6dbe3d96f50b3e4c28489cd18be7b91e",
+    "b0c3ddc58fb0918aa0ae016211fe143fc518e0b0b7c2d74a87aa8c3a016b382a",
+    "f32c8c140fa8a57639456f4b3f7517545a80f5e8c988502fbc2720e4722a8737",
+    "0b0abf351876c0b3a3b58caef3e3fe1ad11dc8e0717e75630bd929a865cabcd9",
+    "0dcabb1162927a1fb15a5e1be6f061beb59963274ed36381cd4a2e91e019332b",
+    "809e80eaa685f2201b7ec1ebaa3442587ec72421daf9d658432b2fa89a29c651"
+  ],
+  "final_files": {
+    "combo-grid-f1-00--never.json": "d410402894cc65ca4ca450609e98851900f4de57df4ec752f67dbc95f91a6f31",
+    "combo-grid-f2-00--twice.json": "57fc947750da175afd385baa93f198270f12d4ce6c25dd1003cf0409180aab3c",
+    "combo-grid-f3-00--within5.json": "845c78959d91cbd7cdbb2dff95b545b0fad6cd34a715a41b8e3cd054d90866af",
+    "combo-queue-f4-00--never.json": "0166def7706e4b877be8071ccf1522fd4a6cf58debb6cac70ac39845a4127df7",
+    "combo-queue-f5-01--within5.json": "cd0526bc5b0b50e9459fb96a726e9325ad466066dc282b7a4e228fa7d1e8d0d3",
+    "combo-queue-f6-00--twice.json": "ae8d3b7e92f97fdd8a2e68a7cb14a56526edbf4bf0a8a8e47113c72b41ee0fda"
+  },
+  "final_manifest_sha256": "c985140f41c008b69e42f015a5759282590f461e86e2129eb843e4406948fdb5",
+  "final_membership_digest": "17880e115956548e130890fd21e9959322e308568441ffd4a04d39e65c2c937b",
+  "final_seeds": [
+    231262897,
+    1280891070,
+    1286698987
+  ],
+  "seed_draw_recorded_host_side": true,
+  "status": "built",
+  "tier_overlap_checked": true,
+  "tier_overlap_note": "measured at build time over dynamics content keys for all three tier pairs and recorded as zero; load_tier refuses a tier whose manifest records a non-zero overlap, and the evaluators re-measure dev against final when both are present (they never are in the same container)",
+  "train_combo_count": 6,
+  "train_dynamics_keys": [
+    "b93d88571c0c270ba4a98d0738b942f3ab78fb8f2d67be8e2af4b754a3d78008",
+    "ef5f177f9f217c77c99d2a7cc54a62a536a25c23b8a132b005fdd113ef34fea8",
+    "b05d38777040166afc4d5a77fe52203408af8a8400d335d95348139c78b654f8",
+    "61cd3761a5179840c9cc444e1061045528999dda6d2d35406dd6fd60c5450139",
+    "4e77a421987a775269f5bde7f78a0cbf9d8a90cd3432e337858ee669bdc8d35c",
+    "c0bdf4d70bbf285fb56b69aa328077109e7e6dd5e241f0b640a6d98b7291cdd9"
+  ],
+  "train_files": {
+    "combo-grid-t1-00--never.json": "6897cc4d423db687aca4a44a005284f4ad9de5c748b42b8848dd4e02a62e4353",
+    "combo-grid-t2-00--within5.json": "3b9994b2ad5101304d2ee88784709263e380d18a860fd192d64e4e641a3444f5",
+    "combo-grid-t3-00--twice.json": "530f7eaac487d8dfb1e67a911508a7328e42c8b7bc171f1b59a446e5f02541e7",
+    "combo-queue-t4-00--never.json": "b6b2107675040c0b4a65ad631f6d6cfae70a2485281d3f7be72288983005aeef",
+    "combo-queue-t5-00--within5.json": "8d247dd4eaf3617068abeaab52a4974c8d91e8d03bc74f214185958563725667",
+    "combo-queue-t6-03--twice.json": "683357e5268371e431e7d2c0a452c177d3902b12faa2199303504f0c0030b2fa"
+  },
+  "train_manifest_sha256": "c0a0abf195e8b3647c8d7c22220bdeeed9fde686b6aeba066f0f1945c3d03266",
+  "train_membership_digest": "1058a76a25676091403c522be2c3f18e4ce6ba3303e6edd022dc002e171fa75d",
+  "why": "the three tiers are generated host-side from a draw seed that is recorded only in the host-side build report; what the image carries is these digests, which identify the files without describing them"
+}

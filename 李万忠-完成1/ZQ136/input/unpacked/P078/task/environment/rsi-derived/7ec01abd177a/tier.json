@@ -1,0 +1,52 @@
+{
+  "combo_count": 4,
+  "combos": [
+    {
+      "budget_steps": 120000,
+      "combo_id": "grid-d1-02--never",
+      "constraint_id": "never",
+      "dynamics_key": "5eccf02e298bf76e353e8e99cc5e6bc4266baa3b7276cfd6aa5d921af0dad30c",
+      "file": "combo-grid-d1-02--never.json",
+      "file_sha256": "06e8f09f21e4bf9f7ff20ef90e228bb4ff56dd639d477afe5b9fc2800fbbe163",
+      "threshold_eps": 0.1
+    },
+    {
+      "budget_steps": 120000,
+      "combo_id": "grid-d2-00--within5",
+      "constraint_id": "within5",
+      "dynamics_key": "4d6a0e01ba41a1094d3829ad9276d421113dacec30798c512df3bbd61bd9346f",
+      "file": "combo-grid-d2-00--within5.json",
+      "file_sha256": "c4f3f7bd27e86547e2f611e24b699c9e7170e349f374f9f3554d7535deaa913e",
+      "threshold_eps": 0.05
+    },
+    {
+      "budget_steps": 120000,
+      "combo_id": "queue-d3-00--never",
+      "constraint_id": "never",
+      "dynamics_key": "55d269b4141c64b7123ba5d733650b9190565867b7888ab521791101400a823e",
+      "file": "combo-queue-d3-00--never.json",
+      "file_sha256": "bc3c53b4adcca04d9e48d32b516e332830818ee001bda2df4aabb8c0cd37bfef",
+      "threshold_eps": 0.1
+    },
+    {
+      "budget_steps": 120000,
+      "combo_id": "queue-d4-02--twice",
+      "constraint_id": "twice",
+      "dynamics_key": "7fa6c46f90b8f468ed304bc04ed96f17a30f2f42475501e78b60ddd3d4773385",
+      "file": "combo-queue-d4-02--twice.json",
+      "file_sha256": "f1149aaa757b5472556c2975ac91f9997bbfa861622d97dbcc752cfd08532fe6",
+      "threshold_eps": 0.05
+    }
+  ],
+  "counterpart_overlap_count": 0,
+  "counterpart_overlap_keys": [],
+  "counterpart_tier": "final",
+  "membership_digest": "0d41b5cd2cccb100b6cf749a2d279d3ccb7b9844c28d5579ae21f7246260b03f",
+  "overlap_measured_on": "dynamics content keys, not file names",
+  "schema": "rsi-automaton-tier-1",
+  "seeds": [
+    1623217425,
+    1886098951
+  ],
+  "tier": "dev"
+}

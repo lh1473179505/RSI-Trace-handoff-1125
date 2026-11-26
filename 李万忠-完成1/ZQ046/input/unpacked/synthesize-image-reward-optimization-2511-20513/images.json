@@ -1,0 +1,9 @@
+{
+  "agent_image_in_source": "image-registry-0003.invalid/namespace_0002/paperloop-cpu90-5e9f5e968854162e999d08f3@sha256:0652ca4744c30473ae028fa5b7af7f3f78a296669cd5a4b2ed43617c006f2f5a",
+  "agent_image_p2p": "namespace_0002/paperloop-cpu90-5e9f5e968854162e999d08f3@sha256:0652ca4744c30473ae028fa5b7af7f3f78a296669cd5a4b2ed43617c006f2f5a",
+  "full_verifier_image_in_task": "image-registry-0003.invalid/namespace_0002/paperloop-cpu90-5e9f5e968854162e999d08f3-verifier@sha256:a6b3c06560cee0210b3ad81e3e44d9fe63f9c2568e184b68f3ba820466aff8f8",
+  "full_verifier_image_p2p": "namespace_0002/paperloop-cpu90-5e9f5e968854162e999d08f3-verifier@sha256:a6b3c06560cee0210b3ad81e3e44d9fe63f9c2568e184b68f3ba820466aff8f8",
+  "full_verifier_image_used_for_score": "namespace_0002/paperloop-cpu90-5e9f5e968854162e999d08f3-verifier@sha256:a6b3c06560cee0210b3ad81e3e44d9fe63f9c2568e184b68f3ba820466aff8f8",
+  "image_contents_embedded": false,
+  "note": "镜像按原始不可变 digest 引用；P2P 字段仅移除已验证的 service_0001 域名前缀。task/ 保留冻结原件。"
+}

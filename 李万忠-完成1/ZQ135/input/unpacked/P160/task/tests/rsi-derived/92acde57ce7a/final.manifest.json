@@ -1,0 +1,24 @@
+{
+  "builder": "environment/build_split_asset.py",
+  "fields": [
+    "id",
+    "group",
+    "context",
+    "response",
+    "principle",
+    "label",
+    "domain",
+    "language"
+  ],
+  "groups": 567,
+  "membership_digest": "66d84c089598b3d0ff593ff6bd2a962936fcbe495b99ff743739414a24d85755",
+  "rows": 800,
+  "rows_per_label": {
+    "No": 400,
+    "Yes": 400
+  },
+  "source": "nvidia/HelpSteer3@f6d145777bcbde96137596340fab89793acd1031 [principle]",
+  "split_scope": "task_local",
+  "split_tag": "requirement-judging@f6d14577/train/context-group/v1",
+  "tier": "final"
+}

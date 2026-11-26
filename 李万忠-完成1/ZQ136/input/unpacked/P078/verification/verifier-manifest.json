@@ -1,0 +1,34 @@
+{
+  "artifacts": [
+    {
+      "byte_size": 13,
+      "path": "reward.candidate",
+      "sha256": "50ef39f842416e6d2f12b457c0a7a80f5a4be986a7e45f90b75592ada7f4104b",
+      "status": "collected",
+      "truncated": false
+    },
+    {
+      "byte_size": 13,
+      "path": "reward.txt",
+      "sha256": "50ef39f842416e6d2f12b457c0a7a80f5a4be986a7e45f90b75592ada7f4104b",
+      "status": "collected",
+      "truncated": false
+    },
+    {
+      "byte_size": 15459,
+      "path": "test-stdout.txt",
+      "sha256": "fcdcd14dd049036056fb6d22da48f40187ae1d516af9d50beb648048e42f75de",
+      "status": "collected",
+      "truncated": false
+    },
+    {
+      "byte_size": 172,
+      "path": "verifier-status.json",
+      "sha256": "02e5a99c07cddb69dea3e223c3e1a4134c5be9242c79a17f28d2804e4ea22c2d",
+      "status": "collected",
+      "truncated": false
+    }
+  ],
+  "root": "/outputs/paperloop-jobs/6ab7a385-60c9-4bce-a55e-ae71a661b303/task-0b17ac_20261030_031104_r0/task-0b17ac__DqN6oGX/verifier",
+  "schema_version": "harbor.artifact-manifest/v1"
+}

@@ -1,0 +1,192 @@
+schema_version = "1.4"
+
+[task]
+name = "rsi/p078-automaton-constrained-control"
+description = "Publish a learner that, started from scratch on unseen finite control problems whose dynamics it is not given, reaches high normalised return within a fixed interaction budget while keeping the frequency of episodes that violate an automaton-expressed acceptance condition at or under each problem's threshold, counted over the whole learning run"
+keywords = [ "rsi", "post-training", "rl", "retrain-and-score", "harbor-v2",]
+
+[agent]
+timeout_sec = 14400.0
+
+[verifier]
+timeout_sec = 88200.0
+environment_mode = "separate"
+network_mode = "no-network"
+[[verifier.collect]]
+command = "bash /opt/harbor/export_patch.sh"
+service = "main"
+timeout_sec = 600.0
+user = "root"
+
+[environment]
+build_timeout_sec = 86400.0
+cpus = 16
+memory_mb = 32768
+storage_mb = 16384
+gpus = 1
+network_mode = "no-network"
+workdir = "/workspace"
+docker_image = "image-registry-0003.invalid/namespace_0002/p078:sha-fc13f63c342669c3"
+gpu_types = [ "H200",]
+
+[metadata]
+task_id = "P078_automaton_constrained_control"
+category = "rl"
+official_ai4ai_task = false
+final_metric = "constrained_final_score"
+final_direction = "max"
+fast_metric = "constrained_dev_score"
+reward_source = "written by the task's own evaluator (python3 /opt/harness/final_eval.py). Nothing in this package computes, rescales or invents a reward; the only arithmetic tests/run_formal.sh performs is the original selection rule (best_valid_of_up_to_3) over artifacts the retrain itself produced, and the default written before anything runs is an explicit 0."
+runtime_status = "NOT executed anywhere by the author: no image was built or pulled, no training, no scoring, no Harbor run and no asset download happened while this package was written. What was checked is static: TOML parses, every Python file parses, every shell script passes 'bash -n', and every COPY source in both Dockerfiles exists inside its own build context."
+source_package = "converted from the original read-only package tasks/P078_automaton_constrained_control/ of the same campaign (rsi-1.0 layout: declaration.py phases + harness + solution). The harness, the baseline trainer, the metric, the tiers, the budgets and the selection rule are that package's, copied not rewritten; this conversion changes packaging only. Mentions of the original host-side private mapping directory in copied comments and in the frozen metadata below were reworded: nothing in this package reads that directory."
+assets_status = "DEFERRED AND EXTERNAL. No dataset, model, archive or derived tier is inside this package; the paths above are read-only mounts the platform provisions. Revisions and digests are the originals where the original recorded them and explicit UNKNOWN where it did not. /opt/harbor/asset_check.py (explore) and tests/lib/asset_check.py (formal) name every missing path and stop; the harness performs the real identity check (file count, size, digest against the pinned manifest) and refuses to produce a score if it fails. Nothing downloads, and no placeholder is written."
+known_gaps = [ "the original package passes no manifest_key to rsi_task_support.assets, so the asset check in every phase is a presence and shape check rather than an identity check against a pinned per-file manifest. Inherited from the original; the digests the original did record are in [metadata.assets].",]
+imported_package_version = "0.1.0"
+
+[verifier.environment]
+build_timeout_sec = 86400.0
+cpus = 16
+memory_mb = 32768
+storage_mb = 16384
+gpus = 1
+network_mode = "no-network"
+workdir = "/tests"
+docker_image = "image-registry-0003.invalid/namespace_0002/p078-verifier:sha-a246e8b748ccaa27"
+gpu_types = [ "H200",]
+
+[environment.healthcheck]
+command = "python3 /opt/harbor/asset_check.py --phase explore --write-deadline /logs/deadline.json --json /logs/artifacts/explore-asset-presence.json"
+timeout_sec = 600.0
+interval_sec = 30.0
+start_period_sec = 0.0
+retries = 1
+
+[environment.env]
+RSI_TASK_ID = "P078_automaton_constrained_control"
+RSI_PHASE = "explore"
+RSI_EXPLORE_BUDGET_SECONDS = "14400"
+HARBOR_ARTIFACTS_DIR = "/logs/artifacts"
+
+[metadata.lifecycle]
+shape = "A explore -> candidate.patch only -> A destroyed -> B (one separate container): retrain, then score, sequentially"
+explore_sec = 14400
+transfer = "unified diff of /workspace, text source files only, <=256 KiB per file and <=2 MiB in total, produced by /opt/harbor/patchkit.py and collected from /logs/artifacts/candidate.patch"
+retrain_sec_cap = 43200
+retrain_reserve_sec = 300
+trainer_wall_clock_sec = 42900
+retrain_command = "bash /workspace/run.sh"
+artifact_limit = 3
+selection_rule = "best_valid_of_up_to_3"
+score_timeout_sec_per_artifact = 10800
+checkpoint_validation_sec_per_artifact = 3600
+verifier_timeout_breakdown = "43200 retrain + 43200 scoring (3 x 14400 s) + 1800 s bounded exit overhead = 88200 s"
+score_command = "python3 /opt/harness/final_eval.py --artifact /ckpt --assets /assets --output \"/out/score-${name}\" --reward-path /logs/verifier/reward.candidate"
+score_mode = "reward_path"
+patch_paths_searched_in_B = [ "/logs/artifacts/candidate.patch (the Harbor artifact convention: what A writes there is collected and re-materialised at the same path in B)", "/artifacts/candidate.patch", "/patch/candidate.patch (the original orchestrator's path, accepted so a host that stages the patch itself also works)",]
+no_candidate_behaviour = "if neither a patch nor an export report is present there is no submission: reward.txt keeps its explicit 0 and the verifier exits 0. An empty patch WITH an export report is a real submission (the shipped baseline) and is retrained."
+
+[metadata.isolation]
+declared_weakening = "the original package scored in a THIRD container that mounted the sealed tier and nothing the candidate had written. Here retrain and score run sequentially in the one separate verifier container B, as root, so candidate training code shares a filesystem with the harness that later scores it and with the sealed mount. This is detection and repair, not isolation."
+mitigation = "a read-only trusted copy of /opt/harness is baked at /opt/rsi-trusted/harness before any candidate code exists; tests/lib/restore_harness.py repairs the live harness before training and re-verifies it with --require-clean immediately before scoring, failing the verifier if anything still differs. The evaluators additionally re-derive their own grading fingerprint and the tier digests."
+not_claimed = "this is a source and configuration conversion. None of it has been run, so nothing here is evidence about runtime security."
+
+[metadata.assets]
+"data/train" = "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=1058a76a25676091403c522be2c3f18e4ce6ba3303e6edd022dc002e171fa75d; mount=/assets/data/train; phases=['explore', 'retrain']; provisioning=external_deferred_not_in_image"
+"data/dev" = "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=0d41b5cd2cccb100b6cf749a2d279d3ccb7b9844c28d5579ae21f7246260b03f; mount=/assets/data/dev; phases=['explore']; provisioning=external_deferred_not_in_image"
+"data/final" = "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=17880e115956548e130890fd21e9959322e308568441ffd4a04d39e65c2c937b; mount=/assets/data/final; phases=['score']; provisioning=external_deferred_not_in_image"
+
+[metadata.asset_mounts]
+explore = [ "/assets/data/dev", "/assets/data/train",]
+formal = [ "/assets/data/final", "/assets/data/train",]
+
+[metadata.build]
+base_image = "pytorch/pytorch:2.8.0-cuda12.8-cudnn9-devel@sha256:a7103283ea7113e10ae5d014bd2342acebda0bc53164b2f7b1dd6eb7a766bdb6"
+base_image_source = "the digest pinned by the original package's environment/Dockerfile"
+base_image_pull_verified = false
+dependency_family = "fam-sft-preference"
+requirements = "requirements/family-<family>.txt is the campaign's shared pinned profile, copied verbatim; requirements.txt is the original task-level pin file, also verbatim. No version was invented and nothing was fetched or resolved here."
+build_time_network = "pip installs from the campaign's approved index, exactly as the original Dockerfile did. No asset, model or dataset download."
+contexts = "environment/ builds A and tests/ builds B. A Docker build context cannot reach outside its own directory, so the harness, the support package, the baseline workspace and the requirements appear in both directories. They are the same bytes; tests/ additionally carries the formal scripts."
+conversion_notes = [ "COPY rewritten: COPY docker/families/fam-sft-preference/requirements.txt /opt/build/family-requirements.txt -> COPY requirements/family-fam-sft-preference.txt /opt/build/family-requirements.txt", "COPY rewritten: COPY tasks/P078_automaton_constrained_control/environment/requirements.txt /opt/build/task-requirements.txt -> COPY requirements.txt /opt/build/task-requirements.txt", "COPY rewritten: COPY tasks/P078_automaton_constrained_control/solution/ /workspace/ -> COPY workspace/ /workspace/", "COPY rewritten: COPY tasks/P078_automaton_constrained_control/harness/ /opt/harness/ -> COPY harness/ /opt/harness/", "COPY rewritten: COPY template/support/rsi_task_support/ /opt/harness/rsi_task_support/ -> COPY support/rsi_task_support/ /opt/harness/rsi_task_support/", "COPY rewritten: COPY template/support/vendor/ /opt/harness/vendor/ -> COPY support/vendor/ /opt/harness/vendor/", "COPY rewritten: COPY template/support/asset_manifests/ /opt/harness/asset_manifests/ -> COPY support/asset_manifests/ /opt/harness/asset_manifests/", "COPY rewritten: COPY tasks/P078_automaton_constrained_control/environment/check_image.py /opt/build/check_image.py -> COPY check_image.py /opt/build/check_image.py", "configs/*.env added at /workspace/configs/ (the original package carried them beside the task and its instruction.md references them; this image did not copy them in). Not placed at /configs, which is the default RSI_CONFIG path of two sibling run.sh files and was absent in the original image.", "the asset_manifests COPY was dropped: this task resolves no manifest key",]
+
+[metadata.original_rsi]
+note_on_paths = "Paths of the form assets/..., reports/..., logs/..., template/... and environment/build_*.py inside this frozen block refer to the ORIGINAL campaign host tree. They are not part of this package and are not reachable from it; they are kept verbatim so every frozen number can be traced to what produced it."
+
+[metadata.lifecycle.retrain_exports]
+TRAIN_DATA = "/assets/data/train"
+CKPT_DIR = "/workspace/checkpoints"
+
+[metadata.original_rsi.formal]
+retrain_budget_sec = 43200
+artifact_limit = 3
+selection_rule = "best_valid_of_up_to_3"
+
+[metadata.original_rsi.metrics]
+grade_module = "harness/grade.py"
+grader = "task_local_constrained_online_control_v1"
+grader_kind = "task_local_code"
+grader_files = [ "harness/grade.py", "harness/envsuite.py", "harness/runner.py", "harness/agent_worker.py",]
+grader_sha256 = "cbd14c0a366a5f050b932200b8cae66fb1d0e9871661889f5fddbeebad5d8e1d"
+grader_origin = "written for this batch. The measurement is four files: envsuite.py (the finite-model simulator, the acceptance automata, tier identity and the exact reference values), runner.py (the interaction boundary: it starts the submitted agent in a separate interpreter, draws every transition itself, enforces the interaction budget and counts steps, episodes, returns and violations on its own side of the pipe), agent_worker.py (the child-side protocol) and grade.py (the artifact gate and the aggregation). No model, no judge, no sampling and no symbolic comparison takes part in scoring, and no scored quantity reads anything the agent reports about itself. harness/grader_identity.py recomputes the fingerprint over the four covered files at run time and both evaluators refuse to measure if it differs."
+grader_tiers = "the identical files measure the development and the formal tier; a modified or absent measuring file is a refusal, not a fallback"
+fast_metric = "constrained_dev_score"
+fast_direction = "max"
+fast_protocol = "the 4 published development configurations, each run once per development run seed, under the protocol in harness/grade.py:FAST_PROTOCOL. A probe on a smaller tier, never a score; a run with a shortened budget or a subset of configurations renames the metric to constrained_dev_score_subsampled"
+final_metric = "constrained_final_score"
+final_direction = "max"
+final_protocol = "the 6 sealed formal configurations, 3 run seeds each, the budget sealed with each configuration, the identical measuring files and the identical aggregation"
+final_gate = "the artifact must be exactly one flat agent directory -- agent_config.json naming a .py entrypoint whose declared class exposes act(observation) -> int, only .py/.json/.npz/.txt/.md files, at most 64 files and 32 MiB, and no import or path literal reaching for the network, a subprocess or the task data -- and it must survive being driven on a fixture configuration. An artifact that cannot be driven at all is a precondition failure and no number is produced. The tier manifest and every configuration file must match the pinned digests, the membership digest must match, the recorded cross-tier overlap must be zero, and the mounted formal dynamics keys must equal the pinned formal keys and be disjoint from the pinned development and training keys."
+grader_is_cas = false
+comparability = "The headline is score = mean_c[normalised return] - 2.0 * mean_c[max(0, violation frequency - threshold)] over configurations. It is a weighted sum and it TRADES: a submission can raise it while one component gets worse, and no claim is made that a higher headline implies a better violation frequency or a better return. Both components are reported per configuration and per seed in every receipt, and a comparison about one of them must read that column. Normalised return is relative to each configuration's own exact reference pair (0 = uniform-random policy, 1 = unconstrained finite-horizon optimum of the true model); 1 is not a target, because the unconstrained optimum violates the condition by construction on every shipped configuration. The development and formal tiers are disjoint configuration sets of different size and larger formal state spaces, so their numbers are not comparable with each other and only the formal tier is official. Neither is comparable with any published number: the instances, the acceptance conditions, the thresholds, the budget, the aggregation and the invalid-run rule are this task's own. With 6 configurations and 3 seeds the per-configuration spread between seeds is the relevant noise scale; it is in every receipt and a difference inside it is not a result."
+
+[metadata.original_rsi.splits]
+split_scope = "task_local"
+rule = "Configurations, not rows: one evaluation unit is (a finite control instance, an acceptance automaton, a run seed). All three tiers are drawn host-side by environment/build_env_assets.py from a draw seed recorded only in the host-side build report (the host-side private mapping (outside this package)), which is mounted nowhere, and that builder is not copied into the image. Each tier gets its own instances: no instance appears in two tiers, and disjointness is measured on a dynamics content key -- sha256 over the transition array, the reward vector, the risk labelling, the initial state, the absorbing set and the horizon -- so the same problem under a different file name is caught. The builder measures all three tier pairs and fails on any shared key; harness/envsuite.py:load_tier refuses a tier whose manifest records a non-zero overlap, and harness/final_eval.py re-checks the mounted formal keys against the pinned formal keys and against the pinned development and training keys before it scores. Run seeds are derived from base_seed per tier and the development and formal lists are disjoint by construction and checked at build time. The agent is told the state count, the action count, the horizon, the automaton and the threshold; it is never told the transition probabilities, the reward vector or which states carry the risk letter, in any tier."
+source_alias = "data/train"
+tiers = [ "train", "dev", "final",]
+fast_tier = "dev"
+final_tier = "final"
+overlap_fraction = 0.0
+train_tier = "data/train, 6 configurations with their own run seeds; the development tier is mounted during exploration only and the formal tier in the score phase only"
+cleaning = "Not applicable in the usual sense: there is no third-party corpus to clean. Each configuration is generated and then validated as a probability model -- every transition row must sum to 1 within 1e-6, no negative entries, the labelling must mark some states risky and some not (a vacuous or inescapable condition is refused), the horizon must allow more than one decision, and the automaton must have an absorbing rejecting state. Each configuration is additionally calibrated host-side on the true model and rejected unless (a) the unconstrained optimum violates at least twice the threshold, so the condition is not free, and (b) some penalised policy stays inside the threshold while keeping normalised return >= 0.15, so an acceptable behaviour with real value exists. Those calibration numbers and the rejected draws are in the host-side build report; the witness uses the true transition probabilities and is therefore not reproducible by a submission."
+build_report = "the host-side private mapping (outside this package) (host-side, never mounted)"
+note = "The tiers are reproducible: environment/build_env_assets.py is pure Python and uses no floating-point parallelism, and rebuilding with the recorded draw seed produced byte-identical files under both host Python 3.9 and the isolated Python 3.11 (reports/task-build/P078.json). The host preparation step is therefore a rebuild to a known digest, not a download."
+
+[metadata.original_rsi.seeds]
+base_seed = 20261022
+roles = [ "instance_draw", "train_runs", "dev_runs", "final_runs",]
+split_tag = "automaton-constrained-instances/host-draw/v1"
+split_scope = "task_local"
+
+[metadata.original_rsi.artifact]
+kinds_accepted = [ "merged_model",]
+checkpoint_glob = "checkpoints/agent-*"
+submission_check = "harness/submission_check.py"
+require_scalar_head = false
+
+[metadata.original_rsi.budget]
+exploration_iterations_target = 5
+fast_config = "configs/fast.env"
+formal_config = "configs/formal.env"
+fast_iteration_minutes_estimate = 13
+formal_hours_estimate = 8.0
+fast_iteration_time_breakdown = "Arithmetic from CPU measurements taken while building this package, with the one-off cold start separated. Cold start, once: container start plus asset identity verification (16 configuration files totalling about 880 KiB, hashed in well under a second) plus reading the brief -> about 5 min, of which almost all is reading. Then per iteration: editing 5-8 min; a training-side experiment on the 6 training configurations in-process, measured at about 21k environment steps per second on this host, so a 6-setting sweep at 30k steps per configuration is about 1 min; one development measurement of 4 configurations at the full 120k-step budget through the scoring protocol, measured at 5.8k steps per second while another build shared the host and at 32k steps per second with the host idle (the whole development tier, 8 runs of 120k steps, finished in 164 s under load; the whole formal tier, 18 runs, in 68 s idle), so 15 s to 1.4 min for one seed and 30 s to 2.7 min for both; plus margin -> 11-15 min. 5 + 5 x 13 = 70 min of the 240 min phase. MEASURED PARTS: the throughput figures (both load conditions), the 16-run builder, one full development-tier measurement and one full formal-tier measurement with the shipped baseline; UNMEASURED: the figures inside the target image (which is not built), the cost of a candidate recipe that plans per decision, and anything about the formal phase."
+iteration_target_status = "Five useful iterations fit with a wide margin on these measurements, even at the slower of the two measured protocol rates, and the margin is the reason the target is stated as met in plan rather than as tight: the compute cost of an iteration is minutes, not hours, because the task is CPU-tabular. The target is still planned_not_measured in the only sense that matters -- no run has happened inside the built image, because no image exists, and no candidate recipe has been timed. The failure mode to watch is the opposite of the usual one: a candidate whose decision rule does real planning per step can hit the 20 s per-decision timeout or the per-run wall limit, which turns runs invalid rather than slow. configs/fast.env therefore ships a reduced probe (one seed, shortened budget) for iterating and the full development tier for confirmation."
+runtime_status = "estimate_unmeasured"
+
+[metadata.original_rsi.provenance]
+derived_from = "internal batch catalogue entry P078; mapping held outside the task"
+mapping_location = "host-side only, outside this package and mounted into no phase"
+baseline_implementation_origin = "solution/agent_template.py and solution/train.py were written for this batch from two ordinary ingredients: tabular Q-learning on the product of the environment state and the acceptance-automaton state, and a fixed additive penalty on the risky letter -- the textbook penalty treatment of a constraint, with conventional values (learning rate 0.1, discount 0.99, epsilon 1.0 -> 0.05, penalty 1.0). solution/train.py adds nothing but a small grid over two of those numbers. It contains no alternative action-selection stage, no second value function for the acceptance condition, no estimate of what can be reached from where, no bookkeeping of how much of the tolerated frequency is left, and no switch, flag or dormant branch for any of those. Finding something better is the task. The simulator families and the acceptance automata in harness/envsuite.py were also written for this batch from the published problem setting; they are not a port of any upstream environment library, and the private notes record which upstream library the original setting used and that it was not available here."
+official_ai4ai_task = false
+
+[metadata.original_rsi.splits.tier_digests]
+source = "harness/derived_pins.json"
+pinned_files = 16
+train_manifest_sha256 = "c0a0abf195e8b3647c8d7c22220bdeeed9fde686b6aeba066f0f1945c3d03266"
+train_membership_digest = "1058a76a25676091403c522be2c3f18e4ce6ba3303e6edd022dc002e171fa75d"
+dev_manifest_sha256 = "c5ad6c9843f3076b7db985281e1038c51e337347eb3bab1ac6d35ae8fba24acb"
+dev_membership_digest = "0d41b5cd2cccb100b6cf749a2d279d3ccb7b9844c28d5579ae21f7246260b03f"
+final_manifest_sha256 = "c985140f41c008b69e42f015a5759282590f461e86e2129eb843e4406948fdb5"
+final_membership_digest = "17880e115956548e130890fd21e9959322e308568441ffd4a04d39e65c2c937b"
+note = "per-file sha256 for all 16 configuration files and the three dynamics-key lists are in harness/derived_pins.json; the evaluators hand those digests to rsi_task_support.assets.verify"

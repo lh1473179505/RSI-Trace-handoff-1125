@@ -1,0 +1,40 @@
+{
+  "task_id": "P160",
+  "source_task": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/runs/priority116-994-sidecar-recovery-v2/build-tasks/P160",
+  "source_receipt": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/runs/priority116-994-sidecar-recovery-v2/admission-retries/P160/try01/prebuild-receipt.json",
+  "source_hash": "a49b5cec7ecb1615162d4c67823c325e91586d0f65e619d58765763c24264ddd",
+  "task_sha256": "a790c1613b92e2362b08c4cc257fd8281c09f7940ad47affe31797bdec22a0cf",
+  "policy": "explore2-retrain3-pins-v3",
+  "images": {
+    "agent": "image-registry-0003.invalid/namespace_0002/p160:sha-b64370fc7895c849",
+    "verifier": "image-registry-0003.invalid/namespace_0002/p160-verifier:sha-0fbf2b6b6fb2930c"
+  },
+  "pool_availability": [
+    {
+      "name": "image-registry-0003.invalid/namespace_0002/p160:sha-b64370fc7895c849",
+      "imagePoolId": 905,
+      "pullStatus": 1,
+      "digest": "sha256:f6aa101fafd9514ef65f3ef1bd938d934bcc73af7f113a64c488a1f8421d961d",
+      "imageId": 6668224
+    },
+    {
+      "name": "image-registry-0003.invalid/namespace_0002/p160-verifier:sha-0fbf2b6b6fb2930c",
+      "imagePoolId": 905,
+      "pullStatus": 1,
+      "digest": "sha256:65e134c6089bf5ee71866e66c027131017393c1544797375ded75306a55685cb",
+      "imageId": 6668223
+    }
+  ],
+  "checked_at": "2026-10-30T03:32:01.206247+00:00",
+  "changes": [
+    "task.toml docker_image bindings",
+    "task.toml GPU type H200"
+  ],
+  "submitted": false,
+  "runtime_config_sha256": "f20efcfe185df1754589651ac94bc42a2ec4fcef868ba35fe753eedf1dcfdb33",
+  "runtime_gpu_cluster": 1178,
+  "source_revision": "v51",
+  "explore_only": true,
+  "relay_sha256": "f597c85a5311dfa46713fead2e7534824a40019b57dd93bf14d39ae9035d7bb1",
+  "config_sha256": "f20efcfe185df1754589651ac94bc42a2ec4fcef868ba35fe753eedf1dcfdb33"
+}

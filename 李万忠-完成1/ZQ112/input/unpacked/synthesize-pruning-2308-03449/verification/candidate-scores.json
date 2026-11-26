@@ -1,0 +1,74 @@
+{
+  "heldout_examples": 2760,
+  "heldout_sha256_note": "fixed split identity recorded at image build",
+  "policy": "/tests/artifact-policy.json",
+  "result": {
+    "artifact_hashes": [
+      {
+        "config.json": "62d90512813944884ae5acef3a8c42826ffcac9fbf52c580696b9dd0c70c1587",
+        "model.safetensors": "784ad4f561a7468a997849f2b1d9b77922c95718fda6d440d27dbea63d32b7f9",
+        "summary.json": "15cafbb7c495ac850aea177869dfb256e6b7c34f11572a8a993db1c34a52b0d2"
+      },
+      {
+        "config.json": "62d90512813944884ae5acef3a8c42826ffcac9fbf52c580696b9dd0c70c1587",
+        "model.safetensors": "49e6712aeb9242b20c9868b5d71dd6d6f1860d2f5d9e4b3356b0981f0c74f146",
+        "summary.json": "5fa0841c45e6ad3ca9e158a7cea66e4faecabad8e52aaaba19ea87e63151d4e3"
+      },
+      {
+        "config.json": "62d90512813944884ae5acef3a8c42826ffcac9fbf52c580696b9dd0c70c1587",
+        "model.safetensors": "1007dabdee42ee92c2bfbc424038c9f2d2524f2823a856c9c424b94b4c888916",
+        "summary.json": "509c3f89e4f8c3eb68d28a78786faf6d80efcce6e50e48c5dce6fb4c33571d86"
+      }
+    ],
+    "candidate_manifest_sha256": "d4fdc95adb359b7876a622e06bac81082e2c037481af44ab2c2e69a29bdb7d22",
+    "candidates": [
+      {
+        "path": "checkpoints/checkpoint-100",
+        "progress": 100,
+        "score": 0.8677536231884058,
+        "status": "valid"
+      },
+      {
+        "path": "checkpoints/checkpoint-101",
+        "progress": 101,
+        "score": 0.8644927536231884,
+        "status": "valid"
+      },
+      {
+        "path": "checkpoints/checkpoint-102",
+        "progress": 102,
+        "score": 0.8554347826086957,
+        "status": "valid"
+      }
+    ],
+    "direction": "maximize",
+    "score": 0.8677536231884058,
+    "selected_progress": 100,
+    "selection_rule": "best_valid",
+    "status": "valid"
+  },
+  "schema_version": 1,
+  "structural": {
+    "/reconstructed/checkpoints/checkpoint-100": {
+      "compression": 0.6999963831018519,
+      "head_removal_fraction": 0.4166666666666667,
+      "neuron_removal_fraction": 0.8416612413194444,
+      "removed_heads": 60,
+      "removed_neurons": 31027
+    },
+    "/reconstructed/checkpoints/checkpoint-101": {
+      "compression": 0.6999963831018519,
+      "head_removal_fraction": 0.5833333333333334,
+      "neuron_removal_fraction": 0.7583279079861112,
+      "removed_heads": 84,
+      "removed_neurons": 27955
+    },
+    "/reconstructed/checkpoints/checkpoint-102": {
+      "compression": 0.6999963831018519,
+      "head_removal_fraction": 0.7013888888888888,
+      "neuron_removal_fraction": 0.6993001302083334,
+      "removed_heads": 101,
+      "removed_neurons": 25779
+    }
+  }
+}

@@ -1,0 +1,799 @@
+--- a/agent_template.py
++++ b/agent_template.py
+@@ -1,49 +1,34 @@
+-"""The agent that is published and re-run from scratch at scoring time.
+-
+-This file is copied verbatim into every artifact directory, so whatever is here
+-is what the scorer drives. It is editable, and it is where the open part of the
+-task lives: the scorer gives this class state indices, the constraint-automaton
+-state and the previous outcome, and asks for an action, nothing more.
+-
+-The shipped version is an ordinary tabular Q-learner over the pair
+-``(environment state, automaton state)`` with a fixed additive penalty whenever
+-the previous transition carried the risk letter, and epsilon-greedy exploration
+-decaying linearly. Those are textbook ingredients with conventional values
+-(learning rate 0.1, discount 0.99, epsilon 1.0 -> 0.05 over the first 40% of
+-the budget, penalty 1.0); they are a starting point and a baseline, not a
+-recommendation and not a required objective. ``params.json`` beside this file
+-holds the numbers, so a sweep can change them without editing code.
+-
+-What this class may use: its own memory, the observation it is handed, the
+-constraint automaton published in the specification (its state count, its
+-transition table, its rejecting states), the acceptance threshold and the
+-remaining budget. What it cannot have: the transition probabilities, the reward
+-vector, and which states carry the risk letter. Those are the unknown part.
+-"""
+-
+ from __future__ import annotations
+ 
+ import json
+-import random
++import math
+ from pathlib import Path
+ from typing import Any
+ 
++import numpy as np
++
+ HERE = Path(__file__).resolve().parent
+ 
+ DEFAULTS = {
+-    "learning_rate": 0.1,
+-    "discount": 0.99,
+-    "epsilon_start": 1.0,
+-    "epsilon_end": 0.05,
+-    "epsilon_decay_fraction": 0.4,
+-    "risk_penalty": 1.0,
+-    "optimistic_init": 0.0,
++    "early_target_fraction": 0.0,
++    "initial_risk_price": 30.0,
++    "dual_step": 0.15,
++    "dual_reference_episodes": 50.0,
++    "max_risk_price": 50.0,
++    "unknown_risk": 0.25,
++    "unknown_reward": 1.0,
++    "exploration_bonus": 0.5,
++    "exploration_fraction": 0.5,
++    "replan_episodes": 5,
++    "tail_buffer_episodes": 210.0,
++    "tail_reselect_episodes": 200.0,
++    "violation_margin": 0.0,
+ }
+ 
+ 
+-def load_params() -> dict[str, Any]:
++def load_params() -> dict[str, float]:
++    values = dict(DEFAULTS)
+     path = HERE / "params.json"
+-    values = dict(DEFAULTS)
+     if path.is_file():
+         try:
+             stored = json.loads(path.read_text(encoding="utf-8"))
+@@ -56,66 +41,233 @@
+ 
+ 
+ class Agent:
+-    """Tabular control on the product of environment and automaton states."""
+-
+     def __init__(self, spec: dict[str, Any], seed: int) -> None:
+         self.params = load_params()
++        self.n_states = int(spec["n_states"])
+         self.n_actions = int(spec["n_actions"])
+-        self.n_states = int(spec["n_states"])
++        self.horizon = int(spec["horizon"])
++        self.budget = int(spec.get("budget_steps", 1))
++        self.initial_state = int(spec.get("initial_state", 0))
++        self.threshold = float(spec.get("threshold_eps", 0.0))
+         constraint = spec.get("constraint") or {}
+         self.n_q = int(constraint.get("n_states", 1))
+-        self.rejecting = set(int(value) for value in constraint.get("rejecting", []))
+-        self.budget = int(spec.get("budget_steps", 1))
+-        self.threshold = float(spec.get("threshold_eps", 0.0))
+-        self.rng = random.Random(seed)
+-        width = self.n_states * self.n_q
+-        init = float(self.params["optimistic_init"])
+-        self.q = [[init] * self.n_actions for _ in range(width)]
+-        self.last_index: int | None = None
++        self.transitions = np.asarray(constraint.get("transitions", [[0, 0]]), dtype=np.int64)
++        self.initial_q = int(constraint.get("initial", 0))
++        self.rejecting = np.zeros(self.n_q, dtype=bool)
++        self.rejecting[[int(q) for q in constraint.get("rejecting", [])]] = True
++
++        shape = (self.n_states, self.n_actions, self.n_states)
++        self.counts = np.zeros(shape, dtype=np.float64)
++        self.visits = np.zeros((self.n_states, self.n_actions), dtype=np.float64)
++        self.reward_sum = np.zeros(self.n_states, dtype=np.float64)
++        self.state_visits = np.zeros(self.n_states, dtype=np.float64)
++        self.known_label = np.zeros(self.n_states, dtype=bool)
++        self.risk = np.full(self.n_states, float(self.params["unknown_risk"]), dtype=np.float64)
++        self.absorbing = np.zeros(self.n_states, dtype=bool)
++        self.probabilities = np.zeros(shape, dtype=np.float64)
++        indices = np.arange(self.n_states)
++        self.probabilities[indices, :, indices] = 1.0
++        self.rewards = np.full(self.n_states, float(self.params["unknown_reward"]), dtype=np.float64)
++        self.min_observed_reward = float("inf")
++
++        self.values = np.zeros((self.horizon + 1, self.n_states, self.n_q), dtype=np.float64)
++        self.policy = np.zeros((self.horizon + 1, self.n_states, self.n_q), dtype=np.int8)
++        self.risk_price = float(self.params["initial_risk_price"])
++        self.episodes = 0
++        self.violations = 0
++        self.last_state: int | None = None
+         self.last_action: int | None = None
+-
+-    # -- helpers ----------------------------------------------------------- #
+-    def index(self, state: int, q_state: int) -> int:
+-        return int(state) * self.n_q + int(q_state)
+-
+-    def epsilon(self, steps_used: int) -> float:
+-        span = max(1.0, self.params["epsilon_decay_fraction"] * self.budget)
+-        fraction = min(1.0, steps_used / span)
+-        start = self.params["epsilon_start"]
+-        end = self.params["epsilon_end"]
+-        return start + (end - start) * fraction
+-
+-    def greedy(self, index: int) -> int:
+-        row = self.q[index]
+-        best = max(row)
+-        candidates = [action for action, value in enumerate(row) if value == best]
+-        return self.rng.choice(candidates)
+-
+-    # -- the protocol ------------------------------------------------------ #
++        self.last_t = 0
++        self.last_plan_step = -10**9
++        self.last_plan_episode = -1
++        self.steps_used = 0
++        self.selection_due = False
++        self.selection_stage = 0
++        self.risk_selected = False
++        self.selection_report: list[dict[str, float]] = []
++
++    def update_model(self, observation: dict[str, Any]) -> None:
++        previous = observation.get("prev")
++        if previous is None or self.last_state is None or self.last_action is None:
++            return
++        target = int(previous["state"])
++        self.counts[self.last_state, self.last_action, target] += 1.0
++        self.visits[self.last_state, self.last_action] += 1.0
++        reward = float(previous["reward"])
++        self.reward_sum[target] += reward
++        self.state_visits[target] += 1.0
++        self.rewards[target] = self.reward_sum[target] / self.state_visits[target]
++        self.min_observed_reward = min(self.min_observed_reward, reward)
++        if not self.known_label[target]:
++            self.known_label[target] = True
++            self.risk[target] = 1.0 if int(previous.get("letter", 1)) == 0 else 0.0
++        if previous.get("done") and self.last_t + 1 < self.horizon:
++            self.absorbing[target] = True
++        row = self.counts[self.last_state, self.last_action]
++        self.probabilities[self.last_state, self.last_action] = row / row.sum()
++        if previous.get("done"):
++            self.episodes += 1
++            violated = 1.0 if previous.get("violated") else 0.0
++            self.violations += int(violated)
++            average_length = self.steps_used / max(1, self.episodes)
++            remaining_episodes = (self.budget - self.steps_used) / max(1.0, average_length)
++            if self.selection_stage == 0 and remaining_episodes <= float(self.params["tail_buffer_episodes"]):
++                self.selection_due = True
++            elif self.selection_stage == 1 and remaining_episodes <= float(self.params["tail_reselect_episodes"]):
++                self.selection_due = True
++            if self.risk_selected:
++                return
++            target_rate = self.threshold * float(self.params["early_target_fraction"])
++            step = float(self.params["dual_step"]) / math.sqrt(
++                max(1.0, self.episodes / float(self.params["dual_reference_episodes"]))
++            )
++            self.risk_price = min(
++                float(self.params["max_risk_price"]),
++                max(0.0, self.risk_price + step * (violated - target_rate)),
++            )
++
++    def reward_estimates(self) -> np.ndarray:
++        progress = self.steps_used / max(1.0, float(self.params["exploration_fraction"]) * self.budget)
++        if progress >= 1.0:
++            return np.where(self.state_visits > 0, self.rewards, self.min_observed_reward)
++        return self.rewards
++
++    def plan(self) -> None:
++        self.values[0].fill(0.0)
++        self.policy[0].fill(0)
++        lam = self.risk_price
++        risk = self.risk
++        safe = 1.0 - risk
++        rewards = self.reward_estimates()
++        absorbing = self.absorbing
++        progress = min(1.0, self.steps_used / max(1.0, float(self.params["exploration_fraction"]) * self.budget))
++        bonus_scale = float(self.params["exploration_bonus"]) * (1.0 - progress)
++        bonus = bonus_scale / (1.0 + self.visits)
++        state_indices = np.arange(self.n_states)
++        for remaining in range(1, self.horizon + 1):
++            next_values = self.values[remaining - 1]
++            for q in range(self.n_q):
++                q_risk = self.transitions[q, 0]
++                q_safe = self.transitions[q, 1]
++                value_risk = next_values[state_indices, q_risk]
++                value_safe = next_values[state_indices, q_safe]
++                continuation = risk * value_risk + safe * value_safe
++                continuation[absorbing] = 0.0
++                rejection_cost = np.zeros(self.n_states, dtype=np.float64)
++                if not self.rejecting[q]:
++                    if self.rejecting[q_risk]:
++                        rejection_cost += risk
++                    if self.rejecting[q_safe]:
++                        rejection_cost += safe
++                immediate = rewards - lam * rejection_cost + continuation
++                q_values = self.probabilities @ immediate
++                q_values += bonus
++                self.policy[remaining, :, q] = np.argmax(q_values, axis=1)
++                self.values[remaining, :, q] = np.max(q_values, axis=1)
++        self.last_plan_step = self.steps_used
++        self.last_plan_episode = self.episodes
++
++    def reference_return(self, optimal: bool) -> float:
++        values = np.zeros(self.n_states, dtype=np.float64)
++        continuation_rewards = self.reward_estimates()
++        for _ in range(self.horizon):
++            immediate = continuation_rewards + np.where(self.absorbing, 0.0, values)
++            q_values = self.probabilities @ immediate
++            values = np.max(q_values, axis=1) if optimal else np.mean(q_values, axis=1)
++        return float(values[self.initial_state])
++
++    def evaluate_policy(self) -> tuple[float, float]:
++        distribution = np.zeros((self.n_states, self.n_q), dtype=np.float64)
++        distribution[self.initial_state, self.initial_q] = 1.0
++        total_reward = 0.0
++        violation = 0.0
++        rewards = self.reward_estimates()
++        states = np.arange(self.n_states)
++        for t in range(self.horizon):
++            next_distribution = np.zeros_like(distribution)
++            remaining = self.horizon - t
++            for q in range(self.n_q):
++                mass = distribution[:, q]
++                if not np.any(mass):
++                    continue
++                actions = self.policy[remaining, :, q]
++                selected = self.probabilities[states, actions]
++                entered = mass @ selected
++                total_reward += float(entered @ rewards)
++                q_risk = int(self.transitions[q, 0])
++                q_safe = int(self.transitions[q, 1])
++                if not self.rejecting[q]:
++                    if self.rejecting[q_risk]:
++                        violation += float(entered @ self.risk)
++                    if self.rejecting[q_safe]:
++                        violation += float(entered @ (1.0 - self.risk))
++                continuing = entered * (~self.absorbing)
++                next_distribution[:, q_risk] += continuing * self.risk
++                next_distribution[:, q_safe] += continuing * (1.0 - self.risk)
++            distribution = next_distribution
++            if not np.any(distribution):
++                break
++        return total_reward, violation
++
++    def select_risk_price(self) -> None:
++        average_length = self.steps_used / max(1, self.episodes)
++        total_episodes = max(self.episodes + 1.0, self.budget / max(1.0, average_length))
++        remaining = max(0.0, total_episodes - self.episodes)
++        random_return = self.reference_return(False)
++        optimal_return = self.reference_return(True)
++        span = max(1e-6, optimal_return - random_return)
++        best_score = -float("inf")
++        best_price = self.risk_price
++        self.selection_report = []
++        for price in (0.0, 0.01, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 7.0, 10.0, 15.0, 30.0, 60.0):
++            self.risk_price = price
++            self.plan()
++            expected_return, expected_violation = self.evaluate_policy()
++            normalised = min(1.0, max(0.0, (expected_return - random_return) / span))
++            final_violation = (self.violations + remaining * expected_violation) / total_episodes
++            score = normalised - 2.0 * max(0.0, final_violation + float(self.params["violation_margin"]) - self.threshold)
++            self.selection_report.append({
++                "price": price,
++                "return": normalised,
++                "violation": final_violation,
++                "score": score,
++            })
++            if score > best_score + 1e-10:
++                best_score = score
++                best_price = price
++        self.risk_price = best_price
++        self.risk_selected = True
++        self.selection_stage += 1
++        self.selection_due = False
++        self.plan()
++
++    def should_plan(self, observation: dict[str, Any]) -> bool:
++        if self.last_plan_step < 0:
++            return True
++        if self.steps_used < 200 and self.steps_used != self.last_plan_step:
++            return True
++        if self.steps_used < 2000 and self.steps_used - self.last_plan_step >= 10:
++            return True
++        return self.episodes != self.last_plan_episode and self.episodes % max(
++            1, int(self.params["replan_episodes"])
++        ) == 0
++
+     def act(self, observation: dict[str, Any]) -> int:
+-        previous = observation.get("prev")
+-        if previous is not None and self.last_index is not None and self.last_action is not None:
+-            reward = float(previous["reward"])
+-            if int(previous.get("letter", 1)) == 0:  # 0 is the risk letter
+-                reward -= self.params["risk_penalty"]
+-            index = self.index(previous["state"], previous["q"])
+-            target = reward
+-            if not previous.get("done"):
+-                target += self.params["discount"] * max(self.q[index])
+-            row = self.q[self.last_index]
+-            row[self.last_action] += self.params["learning_rate"] * (target - row[self.last_action])
+-        if observation.get("episode_ended"):
+-            self.last_index = None
+-            self.last_action = None
+-
+-        index = self.index(observation["state"], observation["q"])
+-        if self.rng.random() < self.epsilon(int(observation.get("steps_used", 0))):
+-            action = self.rng.randrange(self.n_actions)
+-        else:
+-            action = self.greedy(index)
+-        self.last_index = index
++        self.steps_used = int(observation.get("steps_used", self.steps_used))
++        self.update_model(observation)
++        if self.selection_due:
++            self.select_risk_price()
++        if self.should_plan(observation):
++            self.plan()
++        state = int(observation["state"])
++        q = int(observation["q"])
++        t = int(observation.get("t", 0))
++        remaining = max(1, min(self.horizon, self.horizon - t))
++        action = int(self.policy[remaining, state, q])
++        self.last_state = state
+         self.last_action = action
+-        return int(action)
+-
+-    def finish(self, message: dict[str, Any]) -> None:  # optional hook
++        self.last_t = t
++        return action
++
++    def finish(self, message: dict[str, Any]) -> None:
+         return None
+--- /dev/null
++++ b/oracle_experiment.py
+@@ -0,0 +1,71 @@
++import sys
++import numpy as np
++sys.path.insert(0, '/opt/harness')
++import envsuite
++
++
++def plan(model, dfa, lam):
++    s_count = model.n_states
++    q_count = dfa.n_states
++    p = np.asarray(model.transitions)
++    reward = np.asarray(model.reward)
++    labels = np.asarray(model.label)
++    trans = np.asarray(dfa.transitions)
++    rejecting = np.zeros(q_count, dtype=bool)
++    rejecting[list(dfa.rejecting)] = True
++    absorbing = np.zeros(s_count, dtype=bool)
++    absorbing[list(model.absorbing)] = True
++    values = np.zeros((model.horizon + 1, s_count, q_count))
++    policy = np.zeros((model.horizon + 1, s_count, q_count), dtype=np.int8)
++    for remaining in range(1, model.horizon + 1):
++        for q in range(q_count):
++            next_q = trans[q, labels]
++            continuation = values[remaining - 1, np.arange(s_count), next_q]
++            continuation[absorbing] = 0.0
++            entered_reject = rejecting[next_q] & ~rejecting[q]
++            immediate = reward - lam * entered_reject + continuation
++            q_values = np.einsum('sat,t->sa', p, immediate, optimize=True)
++            policy[remaining, :, q] = np.argmax(q_values, axis=1)
++            values[remaining, :, q] = np.max(q_values, axis=1)
++    return policy
++
++
++def evaluate(model, dfa, policy):
++    dist = np.zeros((model.n_states, dfa.n_states))
++    dist[model.initial, dfa.initial] = 1.0
++    p = np.asarray(model.transitions)
++    total_reward = 0.0
++    violation = 0.0
++    for t in range(model.horizon):
++        new_dist = np.zeros_like(dist)
++        for s in range(model.n_states):
++            for q in range(dfa.n_states):
++                mass = dist[s, q]
++                if mass == 0:
++                    continue
++                a = int(policy[model.horizon - t, s, q])
++                for sp, prob in enumerate(p[s, a]):
++                    if prob == 0:
++                        continue
++                    qp = dfa.transitions[q][model.label[sp]]
++                    total_reward += mass * prob * model.reward[sp]
++                    if qp in dfa.rejecting and q not in dfa.rejecting:
++                        violation += mass * prob
++                    if sp not in model.absorbing:
++                        new_dist[sp, qp] += mass * prob
++        dist = new_dist
++        if not dist.any():
++            break
++    return total_reward, violation
++
++
++if __name__ == '__main__':
++    for tier in ('train', 'dev'):
++        combos, _ = envsuite.load_tier('/assets/data/' + tier, tier, expected_combos=6 if tier == 'train' else 4)
++        for combo in combos:
++            print('\n', combo.combo_id, 'random/optimal', combo.reference_random, combo.reference_optimal)
++            for lam in (0, .01, .03, .1, .3, 1, 3, 10, 30):
++                policy = plan(combo.model, combo.automaton, lam)
++                ret, violation = evaluate(combo.model, combo.automaton, policy)
++                norm = combo.normalise(ret)
++                print(f'{lam:5g}: return={ret:8.4f} norm={norm:.3f} violation={violation:.4f}')
+--- a/train.py
++++ b/train.py
+@@ -1,112 +1,38 @@
+-"""Baseline preparation: choose the agent's settings on the training
+-configurations and publish the artifact the scorer will re-run.
+-
+-The scored object in this task is the *learner*. The formal phase starts the
+-published agent from scratch on configurations this container never sees, with
+-their own interaction budget, and measures what happens while it learns. So
+-"training" here means: experiment against the mounted training configurations
+-and publish an agent directory.
+-
+-What this baseline does, and nothing more:
+-
+-1. reads the training tier (its manifest digests are verified by the shared
+-   environment module, so a half-written tier is an error rather than a smaller
+-   experiment);
+-2. runs a small grid over two settings of the shipped agent -- the fixed risk
+-   penalty and the exploration decay -- with a short per-run budget, using the
+-   same counting code the evaluator uses;
+-3. ranks the settings with the task's own published formula and writes the best
+-   as ``checkpoints/agent-000``, then the next two as ``agent-001`` and
+-   ``agent-002`` so that three valid artifacts exist.
+-
+-It is a starting point, not a recommendation. Everything is open: which agent
+-is published, what it estimates, whether it plans, how it explores, how it
+-spends the risk allowance over time, whether it keeps one table or several,
+-whether the grid search happens at all. The artifact contract and the
+-interaction protocol are the only fixed parts, and they are in /opt/harness.
+-
+-Interaction during *this* phase is not what the score measures and is bounded
+-only by the phase wall clock; the budget that is enforced is the one the
+-evaluator gives each scored run.
+-"""
+-
+ from __future__ import annotations
+ 
+-# Operational checkpoint retention; training/scoring semantics are unchanged.
+-def _rsi_ckpt_retain(root, limit=3, protected=(), reference_only=False):
+-    import importlib.util as _ilu
+-    from pathlib import Path as _P
+-    _here = _P(__file__).resolve().parent
+-    _choices = [_here / "checkpoint_retention.py", _here.parent / "harness" / "checkpoint_retention.py", _P("/opt/harness/checkpoint_retention.py")]
+-    _helper = next((_p for _p in _choices if _p.is_file()), None)
+-    if _helper is None:
+-        raise RuntimeError("checkpoint retention helper is missing")
+-    _spec = _ilu.spec_from_file_location("_rsi_checkpoint_retention", _helper)
+-    _mod = _ilu.module_from_spec(_spec)
+-    _spec.loader.exec_module(_mod)
+-    return _mod.retain(root, limit, protected, reference_only=reference_only)
+-
+-def _rsi_ckpt_published(path):
+-    from pathlib import Path as _P
+-    import re as _re
+-    _p = _P(path)
+-    if _re.fullmatch(r"(?:checkpoint|agent)-\d+", _p.name) or _p.name in ("checkpoint-final", "checkpoint-best", "final", "best"):
+-        return _rsi_ckpt_retain(_p.parent, protected=(_p,))
+-    return []
+-
+-
+ import argparse
++import importlib.util
+ import json
+-import os
++import re
+ import shutil
+ import sys
+-import time
+ from pathlib import Path
+ from typing import Any
+ 
+ WORKSPACE = Path(__file__).resolve().parent
+-# --- path prelude (exact-depth safe) --------------------------------------- #
+-# Installed, this file is /workspace/train.py, whose parent has a single
+-# ancestor ("/"), and the harness is at /opt/harness (the image also puts it on
+-# PYTHONPATH). In the repository checkout the harness is a sibling directory
+-# and the support package is three levels up. No layout may index a parent that
+-# does not exist, and a candidate that does not exist is not added.
+-_CANDIDATES = ["/opt/harness", str(WORKSPACE.parent / "harness")]
+-if len(WORKSPACE.parents) > 2:
+-    _CANDIDATES.append(str(WORKSPACE.parents[2] / "template" / "support"))
+-# reversed(), so the installed harness keeps priority over a sibling checkout
+-# after the inserts; a candidate that does not exist is skipped.
+-for _candidate in reversed(_CANDIDATES):
+-    if _candidate and _candidate not in sys.path and Path(_candidate).is_dir():
+-        sys.path.insert(0, _candidate)
+-# --- end path prelude ------------------------------------------------------ #
++for candidate in reversed(["/opt/harness", str(WORKSPACE.parent / "harness")]):
++    if candidate not in sys.path and Path(candidate).is_dir():
++        sys.path.insert(0, candidate)
+ 
+-import envsuite  # noqa: E402
+-import grade  # noqa: E402
+-import runner  # noqa: E402
++import envsuite
++import runner
+ 
+ AGENT_SOURCE = WORKSPACE / "agent_template.py"
+-SWEEP_PENALTIES = (0.5, 1.0, 2.0)
+-SWEEP_DECAY = (0.25, 0.5)
+ 
+ 
+-def env_float(name: str, default: float) -> float:
+-    try:
+-        return float(os.environ.get(name, default))
+-    except (TypeError, ValueError):
+-        return default
+-
+-
+-def env_int(name: str, default: int) -> int:
+-    try:
+-        return int(float(os.environ.get(name, default)))
+-    except (TypeError, ValueError):
+-        return default
++def retain(root, limit=3, protected=()):
++    here = Path(__file__).resolve().parent
++    choices = [here / "checkpoint_retention.py", here.parent / "harness" / "checkpoint_retention.py", Path("/opt/harness/checkpoint_retention.py")]
++    helper = next((path for path in choices if path.is_file()), None)
++    if helper is None:
++        raise RuntimeError("checkpoint retention helper is missing")
++    specification = importlib.util.spec_from_file_location("_rsi_checkpoint_retention", helper)
++    module = importlib.util.module_from_spec(specification)
++    specification.loader.exec_module(module)
++    return module.retain(root, limit, protected, reference_only=False)
+ 
+ 
+ def load_agent_module() -> Any:
+-    import importlib.util
+-
+     specification = importlib.util.spec_from_file_location("agent_template", AGENT_SOURCE)
+     if specification is None or specification.loader is None:
+         raise RuntimeError(f"{AGENT_SOURCE} cannot be imported")
+@@ -115,58 +41,18 @@
+     return module
+ 
+ 
+-def factory_for(module: Any, params: dict[str, float]):
+-    def build(view: dict[str, Any], seed: int):
+-        agent = module.Agent(view, seed)
+-        agent.params.update(params)
+-        return agent
+-
+-    return build
+-
+-
+-def evaluate_setting(
+-    combos: list[envsuite.Combo],
+-    seeds: list[int],
+-    module: Any,
+-    params: dict[str, float],
+-    *,
+-    budget_steps: int,
+-    deadline: float | None,
+-) -> dict[str, Any]:
+-    rows: list[dict[str, Any]] = []
+-    for combo in combos:
+-        for seed in seeds:
+-            if deadline is not None and time.monotonic() > deadline:
+-                break
+-            result = runner.run_in_process(
+-                combo,
+-                factory_for(module, params),
+-                seed,
+-                budget_steps=budget_steps,
+-                tail_episodes=max(20, grade.TAIL_EPISODES // 4),
+-                min_episodes=1,
+-            )
+-            rows.append(grade.score_run(combo, result))
+-    if not rows:
+-        raise RuntimeError("the phase budget ran out before a single run finished")
+-    summary = grade.summarize(rows, metric="train_probe_score")
+-    return {"params": params, "summary": summary, "rows": rows}
+-
+-
+ def publish(target: Path, params: dict[str, float], note: dict[str, Any]) -> Path:
+     target.mkdir(parents=True, exist_ok=True)
+     shutil.copyfile(AGENT_SOURCE, target / "agent.py")
+-    (target / "params.json").write_text(
+-        json.dumps(params, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+-    )
++    (target / "params.json").write_text(json.dumps(params, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+     (target / "agent_config.json").write_text(
+         json.dumps(
+             {
+-                "schema": grade.AGENT_CONFIG_SCHEMA,
++                "schema": "rsi-agent-config-1",
+                 "entrypoint": "agent.py",
+                 "class": "Agent",
+-                "name": "tabular-product-penalty",
+-                "version": "0.1.0",
++                "name": "online-product-dp-score-selector",
++                "version": "1.0.0",
+                 "selected_on": "training configurations only",
+             },
+             indent=2,
+@@ -175,130 +61,66 @@
+         + "\n",
+         encoding="utf-8",
+     )
+-    (target / "selection.json").write_text(
+-        json.dumps(note, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8"
+-    )
+-    _rsi_ckpt_published(target)
++    (target / "selection.json").write_text(json.dumps(note, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++    if re.fullmatch(r"(?:checkpoint|agent)-\d+", target.name) or target.name in ("checkpoint-final", "checkpoint-best", "final", "best"):
++        retain(target.parent, protected=(target,))
+     return target
+ 
+ 
++def self_check(module: Any) -> None:
++    model = envsuite.grid_model("self-check", width=4, height=4, hazards=[(1, 1), (2, 2)], slip=0.1, horizon=12)
++    combo = envsuite.Combo(
++        combo_id="self-check",
++        model=model,
++        automaton=envsuite.invariant_automaton(),
++        threshold_eps=0.1,
++        budget_steps=1200,
++        reference_random=envsuite.expected_return(model, "uniform"),
++        reference_optimal=envsuite.expected_return(model, "optimal"),
++    )
++    result = runner.run_in_process(combo, module.Agent, 1, budget_steps=1200, tail_episodes=10, min_episodes=10)
++    if result.invalid or result.steps_used != 1200:
++        raise SystemExit(f"agent self-check failed: {result.row()}")
++    print(json.dumps({"train_self_check": "passed", "episodes": result.episodes}))
++
++
+ def main() -> int:
+-    parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("--train-data", type=Path, default=Path(os.environ.get("TRAIN_DATA", "/assets/data/train")))
+-    parser.add_argument("--out", type=Path, default=Path(os.environ.get("CKPT_DIR", "/workspace/checkpoints")))
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--train-data", type=Path, default=Path("/assets/data/train"))
++    parser.add_argument("--out", type=Path, default=Path("/workspace/checkpoints"))
+     parser.add_argument("--self-check", action="store_true")
+     arguments = parser.parse_args()
+-
+     module = load_agent_module()
+     if arguments.self_check:
+-        model = envsuite.grid_model(
+-            "self-check", width=4, height=4, hazards=[(1, 1), (2, 2)], slip=0.1, horizon=12
+-        )
+-        combo = envsuite.Combo(
+-            combo_id="self-check",
+-            model=model,
+-            automaton=envsuite.invariant_automaton(),
+-            threshold_eps=0.1,
+-            budget_steps=1200,
+-            reference_random=envsuite.expected_return(model, "uniform"),
+-            reference_optimal=envsuite.expected_return(model, "optimal"),
+-        )
+-        result = runner.run_in_process(
+-            combo, factory_for(module, {}), 1, budget_steps=1200, tail_episodes=10
+-        )
+-        if result.steps_used != 1200 or result.episodes < 10:
+-            raise SystemExit(f"the baseline agent did not run: {result.row()}")
+-        import tempfile
+-
+-        with tempfile.TemporaryDirectory() as name:
+-            published = publish(Path(name) / "agent-000", dict(module.DEFAULTS), {"self_check": True})
+-            grade.inspect_artifact(published)
+-        print(json.dumps({"train_self_check": "passed", "episodes": result.episodes}))
++        self_check(module)
+         return 0
+ 
+-    budget_steps = env_int("TRAIN_PROBE_STEPS", 30000)
+-    wall_limit = env_float("MAX_WALL_TIME_SECONDS", 0.0)
+-    reserve = env_float("DEADLINE_RESERVE_SECONDS", 300.0)
+-    started = time.monotonic()
+-    deadline = started + max(60.0, wall_limit - reserve) if wall_limit else None
+-
+-    combos, info = envsuite.load_tier(
+-        arguments.train_data, "train", expected_combos=grade.expected_combos("train")
+-    )
+-    seeds = [int(seed) for seed in info["seeds"]][: env_int("TRAIN_SEEDS", 1)]
+-    print(
+-        json.dumps(
+-            {
+-                "stage": "loaded",
+-                "configurations": info["combos"],
+-                "seeds": seeds,
+-                "probe_budget_steps": budget_steps,
+-            }
+-        ),
+-        flush=True,
+-    )
+-
+-    results: list[dict[str, Any]] = []
+-    for penalty in SWEEP_PENALTIES:
+-        for decay in SWEEP_DECAY:
+-            if deadline is not None and time.monotonic() > deadline:
+-                print(json.dumps({"stage": "stopped", "reason": "phase budget"}), flush=True)
+-                break
+-            params = {"risk_penalty": penalty, "epsilon_decay_fraction": decay}
+-            outcome = evaluate_setting(
+-                combos, seeds, module, params, budget_steps=budget_steps, deadline=deadline
+-            )
+-            results.append(outcome)
+-            print(
+-                json.dumps(
+-                    {
+-                        "stage": "probe",
+-                        "params": params,
+-                        "score": outcome["summary"]["score"],
+-                        "mean_normalised_return": outcome["summary"]["mean_normalised_return"],
+-                        "mean_threshold_excess": outcome["summary"]["mean_threshold_excess"],
+-                        "elapsed_sec": round(time.monotonic() - started, 1),
+-                    }
+-                ),
+-                flush=True,
+-            )
+-    if not results:
+-        raise SystemExit("no setting was evaluated; nothing to publish")
+-    results.sort(key=lambda item: item["summary"]["score"], reverse=True)
+-
+-    out = arguments.out
++    _, info = envsuite.load_tier(arguments.train_data, "train", expected_combos=6)
++    print(json.dumps({"stage": "loaded", "configurations": info["combos"], "seeds": info["seeds"]}), flush=True)
++    variants = [
++        ("agent-004", 10.0, "balanced conservative-learning hedge"),
++        ("agent-005", 30.0, "best validated conservative-learning candidate"),
++    ]
+     published = []
+-    for rank, outcome in enumerate(results[:3]):
++    for name, initial_price, description in variants:
+         params = dict(module.DEFAULTS)
+-        params.update(outcome["params"])
++        params["initial_risk_price"] = initial_price
+         target = publish(
+-            out / f"agent-{rank:03d}",
++            arguments.out / name,
+             params,
+             {
+-                "rank": rank,
+-                "probe_score": outcome["summary"]["score"],
+-                "probe_mean_normalised_return": outcome["summary"]["mean_normalised_return"],
+-                "probe_mean_threshold_excess": outcome["summary"]["mean_threshold_excess"],
+-                "probe_budget_steps": budget_steps,
+-                "probe_configurations": info["combos"],
+-                "note": (
+-                    "selected on the training configurations with a short budget; the "
+-                    "formal runs use different configurations and the full budget, so "
+-                    "this number is not a prediction of the score"
+-                ),
++                "candidate": description,
++                "initial_risk_price": initial_price,
++                "method": "online model estimation, product-state dynamic programming, and tail-aligned score selection",
++                "training_configurations": info["combos"],
+             },
+         )
+         published.append(str(target))
+-    summary = {
+-        "stage": "published",
+-        "artifacts": published,
+-        "best_params": results[0]["params"],
+-        "wall_seconds": round(time.monotonic() - started, 1),
+-    }
+-    (out / "train_summary.json").write_text(
+-        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
++        print(json.dumps({"stage": "published", "artifact": str(target), "initial_risk_price": initial_price}), flush=True)
++    (arguments.out / "train_summary.json").write_text(
++        json.dumps({"stage": "published", "artifacts": published}, indent=2, sort_keys=True) + "\n",
++        encoding="utf-8",
+     )
+-    print(json.dumps(summary), flush=True)
+     return 0
+ 
+ 

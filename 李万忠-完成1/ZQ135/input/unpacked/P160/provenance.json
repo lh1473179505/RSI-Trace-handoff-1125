@@ -1,0 +1,33 @@
+{
+  "paper_id": "P160",
+  "family": "reward_model",
+  "trace_id": "d530a463f373b8ca74e1fe4b441c8d4c",
+  "source_run": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261031T084138Z-cluster1178-explore-v78-bf30df",
+  "source_trial": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261031T084138Z-cluster1178-explore-v78-bf30df/attempt/execution/f10eca81-2c50-49f0-93eb-48949656035a/task-fb9b60__jin2V5d",
+  "source_task": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261031T084138Z-cluster1178-explore-v78-bf30df/package/task",
+  "source_trajectory_sha256": "4de45bc9a50827802062ad4480f9b0bf096b6437f584eadbf4b1274cb0aa7323",
+  "source_native_result_sha256": "17edc492a10311926e0ca1e3771e1697807a1a4a671e0ae7e42c259952048e82",
+  "copied_trace_file_sha256": "a447658732fb68ce289d78739f8373643cc04055607b2f2b921e2d18537001c6",
+  "task_inventory_sha256": "e15ac72baeb78d34ba84bd8b372f858913a97cf8f27a628d10c7799c9b3262e4",
+  "patch_sha256": "9c9f555b8f123a5ff001fc333b56c3130df28ec287c1241a89e5440fe352c5b7",
+  "assistant_turns": 157,
+  "main_agent_steps": 157,
+  "sessions": 1,
+  "compaction_boundaries": 1,
+  "export_redactions": {
+    "token_pattern": 0,
+    "known_credential": 2
+  },
+  "exporter_source_sha256": "f6b8c21c9970ff6c7681691e3f5d6785ff63b370e2fb47ed0fe658f7abb7ed7b",
+  "task_sources_preserved_except_documented_credential_redactions": true,
+  "score_patch_identity_verified": true,
+  "formal_score_available": true,
+  "replay_link": {
+    "run_id": "20261103T084439Z-cluster1178-replay-662cbe",
+    "trial_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261103T084439Z-cluster1178-replay-662cbe/attempt/execution/ade7c9e0-1aae-484c-96ec-ac4092631bb5/task-d7947a__D6VzXd2",
+    "same_patch_sha256": "9c9f555b8f123a5ff001fc333b56c3130df28ec287c1241a89e5440fe352c5b7",
+    "changed_task_files": [],
+    "original_instruction_unchanged": true,
+    "note": "Separate saved verifier replay, not a second Agent trace. Source and replay task differences preserved."
+  }
+}

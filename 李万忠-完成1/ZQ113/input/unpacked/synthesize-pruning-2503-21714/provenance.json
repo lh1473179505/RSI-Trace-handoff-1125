@@ -1,0 +1,53 @@
+{
+  "paper_id": "synthesize-pruning-2503-21714",
+  "family": "pruning",
+  "trace_id": "512bcec025e97400f94460118111229f",
+  "source": {
+    "model": "kimi-k3.1-pro-model_identity_0002",
+    "paper_id": "synthesize-pruning-2503-21714",
+    "raw_sha256": "8667380c83bccd587e26c20b5ee9dfeb6314fd8f2739b5e42c74cf0f19e3714c",
+    "source_controller_session_id": "1ce842ba-329c-4dd5-9fee-9560b915ac38",
+    "source_job_id": "f6700b29-64c3-4f7c-820e-80d2bc12f126",
+    "source_revision": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-pipeline/runs/ai4ai-five-domains-1400-v3-r2/items/synthesize-pruning-2503-21714/revisions/001",
+    "source_spec": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/main/jobs/53fb1b86139993b2e6626f40537a9ff1/spec.json",
+    "source_spec_sha256": "d1ab6facc97c6e7bc4463d05f4efe1979a8275827a9fd770b82729a0217f2dcf",
+    "source_task_sha256": "0e3a244fbbe0d6dfa523e32e04a89e44f65f7ab0e444cc7ea83be0a131a89b85",
+    "submission": {
+      "kind": "candidate",
+      "patch_sha256": "51e9c324598955449bd993f8b65dfc0218d86f052ac97ecc8cba5fbfcce3c14e",
+      "protocol": "v3",
+      "receipt": "workspace/submission/submission.json",
+      "status": "present"
+    },
+    "trajectory_receipt": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/main/jobs/53fb1b86139993b2e6626f40537a9ff1/attempts/002/trajectory/receipt.json",
+    "trajectory_receipt_sha256": "1eb6e9c2cabb66664ebb4bd4ddca770e75095704d0bdf13e8f344db15cb88554"
+  },
+  "source_export_manifest": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0006/ai4ai-trajectories-v2-v3-20261102T050021Z/manifest.json",
+  "source_export_manifest_sha256": "155835dc91c3b885838ce62c19559667affa7d5908bebe8771d1c098f954e9ff",
+  "source_export_index": 736,
+  "source_raw_record_sha256": "3645c47471e04f68176846204764a93a642500ef6c28bff9fa7185fd23aedd3c",
+  "copied_trace_file_sha256": "50aa8d197b8f559cdfe1215ba82477c6275a0fdfd465c8ca41729d51ecaf80e9",
+  "task_inventory_sha256": "0e3a244fbbe0d6dfa523e32e04a89e44f65f7ab0e444cc7ea83be0a131a89b85",
+  "submission_inventory_sha256": "ada77c697b62d830db2845b87db2e1a7760a5b7a640bd18bd325f83e97b3a9ee",
+  "verification_evidence": {
+    "receipt.json": {
+      "source_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/46e961be0a7f03423a1437efc363f5c9/attempts/001/verification/receipt.json",
+      "sha256": "9dbb67f167846f6201665195013731047a59fc530d233de67a16a16ba475164d"
+    },
+    "reward.txt": {
+      "source_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/46e961be0a7f03423a1437efc363f5c9/attempts/001/verification/raw/verifier/reward.txt",
+      "sha256": "d496bc54d33692f48a2f9987fac86862c1415557cf9b23800f496d7464af200e"
+    },
+    "candidate-scores.json": {
+      "source_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/46e961be0a7f03423a1437efc363f5c9/attempts/001/verification/raw/verifier/candidate-scores.json",
+      "sha256": "7722ff9efc2f90b55b1dcd7173b04163e98e4d9907568f5bd87009597c8105ca"
+    }
+  },
+  "assistant_turns": 66,
+  "sessions": 1,
+  "compaction_boundaries": 0,
+  "export_redactions": {
+    "token_pattern": 0
+  },
+  "all_identity_and_hash_checks_passed": true
+}

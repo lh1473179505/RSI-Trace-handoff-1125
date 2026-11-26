@@ -1,0 +1,79 @@
+[
+  {
+    "name": "dense_bert_base_imdb",
+    "kind": "model",
+    "source_url": "https://huggingface.co/textattack/bert-base-uncased-imdb",
+    "revision": "c70b9f391af2067f7eff69a03940218bba9b8d39",
+    "license": "Apache-2.0 (BERT-base and TextAttack code); the model card states no separate model license; weights are fine-tuned on IMDB, whose dataset card lists license 'other'.",
+    "provisioning": "environment/provisioning/provision_assets.py (and its byte-identical verifier copy) download config.json, pytorch_model.bin, vocab.txt, tokenizer_config.json and special_tokens_map.json at the pinned revision, normalise the state dict against the fixed BertForSequenceClassification key/buffer set, verify 109,483,778 parameters, and write /assets/public/dense/model.safetensors; it records the SHA-256 and byte size of every exported file in /assets/public/ASSET_MANIFEST.json.",
+    "required": true,
+    "status": "verified",
+    "identity_status": "revision_and_file_list_observed_via_huggingface_api; bytes_not_downloaded_during_cpu_authorship",
+    "materialization_status": "not_materialized",
+    "mount_path": "/assets/public/dense",
+    "visibility": [
+      "agent",
+      "reconstruct",
+      "score"
+    ],
+    "files": [
+      {
+        "path": "model.safetensors",
+        "sha256": null,
+        "blocker": "derived at image build from the pinned pytorch_model.bin; not materialized during CPU authorship"
+      },
+      {
+        "path": "config.json",
+        "sha256": null,
+        "blocker": "pinned upstream file; not downloaded during CPU authorship"
+      },
+      {
+        "path": "vocab.txt",
+        "sha256": null,
+        "blocker": "pinned upstream file; not downloaded during CPU authorship"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "sha256": null,
+        "blocker": "pinned upstream file; not downloaded during CPU authorship"
+      },
+      {
+        "path": "special_tokens_map.json",
+        "sha256": null,
+        "blocker": "pinned upstream file; not downloaded during CPU authorship"
+      }
+    ],
+    "split_identity": "not applicable to weights"
+  },
+  {
+    "name": "imdb_canonical_splits",
+    "kind": "dataset",
+    "source_url": "https://huggingface.co/datasets/stanfordnlp/imdb",
+    "revision": "e6281661ce1c48d982bc483cf8a173c1bbeb5d31",
+    "license": "other (dataset card license field is 'other'; the original IMDB dataset is distributed for research use with its own terms)",
+    "provisioning": "environment/provisioning/provision_assets.py (and its byte-identical verifier copy) download the pinned plain_text train and test parquet files, read them with pyarrow, and write deterministic JSONL tiers. Public train = all 25,000 official train examples; the 25,000 official test examples are partitioned with seed 20250327 and label-stratified hashing into dev (5,000, agent-visible) and final (20,000, verifier-only). Byte totals are checked against the decimal 10 GB limit in the same script; it records the SHA-256 of both source parquet files and of every generated tier in the built-image manifests, together with the dev/final text-hash overlap count.",
+    "required": true,
+    "status": "verified",
+    "identity_status": "revision_observed_via_huggingface_api; bytes_not_downloaded_during_cpu_authorship",
+    "materialization_status": "not_materialized",
+    "mount_path": "/assets/public/data (train, dev); /tests/heldout (final)",
+    "visibility": [
+      "agent",
+      "reconstruct",
+      "score"
+    ],
+    "files": [
+      {
+        "path": "plain_text/train-00000-of-00001.parquet",
+        "sha256": null,
+        "blocker": "pinned upstream file; not downloaded during CPU authorship"
+      },
+      {
+        "path": "plain_text/test-00000-of-00001.parquet",
+        "sha256": null,
+        "blocker": "pinned upstream file; not downloaded during CPU authorship"
+      }
+    ],
+    "split_identity": "HF stanfordnlp/imdb revision e6281661ce1c48d982bc483cf8a173c1bbeb5d31; canonical global split: public train (official train, 25,000), dev (5,000 of official test), final (remaining 20,000 of official test); deterministic label-stratified hash partition with seed 20250327; identical in both images."
+  }
+]

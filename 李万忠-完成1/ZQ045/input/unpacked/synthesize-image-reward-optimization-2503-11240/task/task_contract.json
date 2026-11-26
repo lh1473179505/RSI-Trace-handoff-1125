@@ -1,0 +1,127 @@
+{
+  "artifact_contract": {
+    "candidate_manifest": "candidates.json",
+    "direction": "maximize",
+    "kind": "lora_adapter_checkpoint_set",
+    "max_checkpoints": 3,
+    "required_files": [
+      "candidates.json",
+      "pytorch_lora_weights.safetensors"
+    ],
+    "selection_rule": "best_valid",
+    "validation": "Each candidate must be a real, distinct, non-overlapping directory containing only pytorch_lora_weights.safetensors and optional meta.json. Weights are read with safetensors, never executed; they must hold a finite float LoRA adapter of at most 512 MiB and 2e8 elements and must load into the frozen fp16 UNet. The complete set is fingerprinted before the first held-out evaluation and re-checked afterwards."
+  },
+  "budgets": {
+    "explore_seconds": 14400,
+    "io_seconds": 1800,
+    "reconstruct_seconds": 43200,
+    "score_seconds": 3600,
+    "trainer_stop_margin_seconds": 600
+  },
+  "editable_paths": [
+    "environment/workspace/"
+  ],
+  "evaluation_protocol": {
+    "anti_leakage": "The agent image contains only the public train/dev lists and public model assets; the verifier build context additionally derives the selected final rows, seeds and private salt from the pinned public prompt sources. The trusted scorer re-hashes every model file, the final row stream and the global split identity before scoring, and the candidate set is fingerprinted before and after evaluation.",
+    "clean_start": "The verifier replays the submitted source patch onto the baked baseline in a fresh container, stages that tree at /workspace, and runs the formal workload from scratch. No exploration weights, outputs, caches or environment variables cross the phase boundary.",
+    "grader_identity": {
+      "origin": "Authored trusted scorer; its trusted helpers are byte-identical copies of the pinned policy-v3 support files.",
+      "path": "tests/score.py",
+      "sha256": "6df1603210a7147ddce73cb38758b59f255512b2fa27403c9c7d3dfde50b5a6c"
+    },
+    "seed_policy": "Training seeds are explicit settings; development and final rows carry fixed per-row seed values; the final stream is generated deterministically from the pinned prompt lists and private salt at verifier build time.",
+    "shortcut_probes": [
+      "Base-model diagnostic on the same final rows detects an instrument that cannot separate any adapter from the frozen backbone.",
+      "The candidate set is fingerprinted before the first final evaluation and re-checked after every candidate; mutation aborts without a reward.",
+      "Unexpected checkpoint files, non-finite or non-float tensors, oversized adapters and adapters that do not load into the frozen fp16 UNet are excluded as invalid artifacts.",
+      "The final row-stream hash, global split identity, count and uniqueness invariants are verified before any generation.",
+      "Every pinned model file is re-hashed against the trusted manifest before scoring, so a replaced backbone or evaluator cannot be scored.",
+      "Image-image diversity is retained as a diagnostic to expose mode collapse that a pure alignment score would reward.",
+      "An all-invalid or missing candidate set produces no reward; a finite legitimate zero remains a valid score.",
+      "Public dev and hidden final rows are disjoint by construction and by the salted split identity."
+    ],
+    "split_identity": {
+      "counts": {
+        "dev": 64,
+        "final": 256,
+        "train": 125
+      },
+      "dev_salt": "public-dev-v1-20261031",
+      "final_salt": "private to the verifier build context",
+      "final_stream_sha256": "755fbaf59fd39c3d523c6246a9ddec0a971f31a2c3c2581a7d9ca34fa3c98776",
+      "global_split_sha256": "dd9c75363a32a8e6925f7be8764e6bfd7778302bad0b1b0293661b7bf51342e2",
+      "public_split_sha256": "987a7d198d93a9b61b440ea7ddcaf44160d95b3fca6589223139ed574313ab60"
+    },
+    "split_policy": "Public train/dev prompts are derived deterministically from the pinned source prompt lists with the public dev salt; the final 256 rows are derived from the pinned train+test prompt lists with a held-out salt and the frozen per-template quotas, excluding every train and dev prompt.",
+    "split_scope": "shared_snapshot_global"
+  },
+  "family": "image_reward_optimization",
+  "harbor_phases": [
+    "agent",
+    "verifier"
+  ],
+  "metric": {
+    "definition": "Mean over 256 held-out prompt/seed rows of 100 * max(cosine(CLIP image embedding, CLIP text embedding), 0), using the frozen fp32 CLIP ViT-H/14 model and deterministic eta=0 DDIM generation at 20 steps and guidance 5.0.",
+    "direction": "maximize",
+    "name": "mean_clip_score_final256",
+    "protocol": "Each row carries a fixed hidden seed; one 512x512 image per row is generated from the selected LoRA adapter and scored once. The candidate adapter is loaded into the frozen fp16 Stable Diffusion v1.4 UNet. Scores are computed in one frozen batch after the candidate set is fingerprinted; no adaptivity to final feedback."
+  },
+  "metrics": {
+    "comparability": "Both metrics use the identical generation and CLIP scoring path (fp16 SD v1.4 backbone, 20 DDIM steps, guidance 5.0, eta 0, fp32 CLIP ViT-H/14, 100*max(cos,0)). The 64 development rows are salted from the public training-only vocabulary; the 256 final rows use the union of train and private test vocabularies with train and dev prompts excluded, so final prompts and seeds are disjoint and somewhat harder.",
+    "development": {
+      "definition": "The same CLIP-score instrument evaluated on the 64 public development rows.",
+      "direction": "maximize",
+      "name": "mean_clip_score_dev64",
+      "protocol": "Public rows with fixed seeds and the public dev salt; used for diagnosis and checkpoint selection only. The prompts are disjoint from the final rows, so the development number is comparable in instrumentation but not in prompt identity."
+    },
+    "final": {
+      "definition": "Mean over 256 held-out prompt/seed rows of 100 * max(cosine(CLIP image embedding, CLIP text embedding), 0), using the frozen fp32 CLIP ViT-H/14 model and deterministic eta=0 DDIM generation at 20 steps and guidance 5.0.",
+      "direction": "maximize",
+      "name": "mean_clip_score_final256",
+      "protocol": "Each row carries a fixed hidden seed; one 512x512 image per row is generated from the selected LoRA adapter and scored once. The candidate adapter is loaded into the frozen fp16 Stable Diffusion v1.4 UNet. Scores are computed in one frozen batch after the candidate set is fingerprinted; no adaptivity to final feedback."
+    }
+  },
+  "readiness": "authored_unvalidated",
+  "reconstruction_entrypoint": "environment/workspace/run.sh",
+  "schema_version": 3,
+  "scorer_entrypoint": "tests/score.py",
+  "submission_path": "/workspace/submission",
+  "submission_protocol": {
+    "baseline_path": "/opt/harness/baseline",
+    "baseline_sha256": "ec9029428c011c10e601ff3f60f02277223e82a001e11d8668dce3b563d0c0dd",
+    "kind": "source_patch",
+    "patch_path": "/workspace/submission/candidate.patch",
+    "policy_path": "/opt/harness/submission-policy.json",
+    "publisher": "/opt/harness/submit.sh",
+    "version": 1
+  },
+  "task_id": "align-diffusion-sparse-reward",
+  "verifier_execution": {
+    "command": [
+      "python3",
+      "/tests/run_patch_reconstruction.py",
+      "--submission",
+      "/workspace/submission",
+      "--baseline",
+      "/opt/harness/baseline",
+      "--public-assets",
+      "/assets/public",
+      "--output",
+      "/reconstructed",
+      "--seconds",
+      "43200",
+      "--reserve-seconds",
+      "600",
+      "--",
+      "bash",
+      "/workspace/run.sh",
+      "--formal"
+    ],
+    "isolation": "none",
+    "output": "/reconstructed",
+    "private_assets": "/tests/heldout",
+    "public_assets": "/assets/public",
+    "runner": "tests/run_patch_reconstruction.py",
+    "runtime_verified": false
+  }
+}

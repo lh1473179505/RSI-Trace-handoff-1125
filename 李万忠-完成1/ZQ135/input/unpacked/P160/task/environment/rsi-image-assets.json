@@ -1,0 +1,88 @@
+[
+  {
+    "alias": "models/start",
+    "mount": "/assets/models/start",
+    "files": [
+      {
+        "algorithm": "git-sha1",
+        "digest": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+        "name": ".gitattributes",
+        "role": "other",
+        "size_bytes": 1519,
+        "verify_digest": true
+      },
+      {
+        "algorithm": "git-sha1",
+        "digest": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+        "name": "LICENSE",
+        "role": "other",
+        "size_bytes": 11343,
+        "verify_digest": true
+      },
+      {
+        "algorithm": "git-sha1",
+        "digest": "b3327a17e2ffa52e0fd941a2810b18a9fd0e7d94",
+        "name": "README.md",
+        "role": "other",
+        "size_bytes": 4917,
+        "verify_digest": true
+      },
+      {
+        "algorithm": "git-sha1",
+        "digest": "f81ead14ab072d65a07817f83a3ee0e5a1890d10",
+        "name": "config.json",
+        "role": "identity",
+        "size_bytes": 660,
+        "verify_digest": true
+      },
+      {
+        "algorithm": "git-sha1",
+        "digest": "dfc11073787daf1b0f9c0f1499487ab5f4c93738",
+        "name": "generation_config.json",
+        "role": "identity",
+        "size_bytes": 242,
+        "verify_digest": true
+      },
+      {
+        "algorithm": "git-sha1",
+        "digest": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+        "name": "merges.txt",
+        "role": "identity",
+        "size_bytes": 1671839,
+        "verify_digest": true
+      },
+      {
+        "algorithm": "sha256",
+        "digest": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+        "name": "model.safetensors",
+        "role": "weight",
+        "size_bytes": 3087467144,
+        "verify_digest": true
+      },
+      {
+        "algorithm": "git-sha1",
+        "digest": "443909a61d429dff23010e5bddd28ff530edda00",
+        "name": "tokenizer.json",
+        "role": "identity",
+        "size_bytes": 7031645,
+        "verify_digest": true
+      },
+      {
+        "algorithm": "git-sha1",
+        "digest": "07bfe0640cb5a0037f9322287fbfc682806cf672",
+        "name": "tokenizer_config.json",
+        "role": "identity",
+        "size_bytes": 7305,
+        "verify_digest": true
+      },
+      {
+        "algorithm": "git-sha1",
+        "digest": "4783fe10ac3adce15ac8f358ef5462739852c569",
+        "name": "vocab.json",
+        "role": "identity",
+        "size_bytes": 2776833,
+        "verify_digest": true
+      }
+    ]
+  }
+]

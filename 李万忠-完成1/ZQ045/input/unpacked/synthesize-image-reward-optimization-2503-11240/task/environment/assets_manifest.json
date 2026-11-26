@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "model_limit_bytes": 20000000000,
+  "data_limit_bytes": 10000000000,
+  "models": [
+    {
+      "name": "sd14",
+      "repo_id": "CompVis/stable-diffusion-v1-4",
+      "revision": "133a221b8aa7292a167afc5127cb63fb5005638b",
+      "target": "models/stable-diffusion-v1-4",
+      "files": [
+        {
+          "path": "model_index.json",
+          "size": 541,
+          "sha256": "c7cc314014486aa2f7f17ab8f90197fe0412c818cdefb9e15601ae58752b5001"
+        },
+        {
+          "path": "scheduler/scheduler_config.json",
+          "size": 313,
+          "sha256": "8335df29b53da12e9aeca35b1c2e60d88b23eae4cc5ad3d07efdcd7f003cc343"
+        },
+        {
+          "path": "unet/config.json",
+          "size": 743,
+          "sha256": "d6749baad843798f21da6c2d3dd9d642e5ebb73455ade4763158f5c6d3e95b03"
+        },
+        {
+          "path": "unet/diffusion_pytorch_model.fp16.safetensors",
+          "size": 1719125304,
+          "sha256": "a35404d03ec8f977715a4d2a080ddf72e2144f2ee49bb1ee213258bc64f9cc87"
+        },
+        {
+          "path": "vae/config.json",
+          "size": 551,
+          "sha256": "0e5966d4d52c8077648754ffd2c14ab5e0b26a4bdfa6af1d207c27550fa6d2af"
+        },
+        {
+          "path": "vae/diffusion_pytorch_model.fp16.safetensors",
+          "size": 167335342,
+          "sha256": "4fbcf0ebe55a0984f5a5e00d8c4521d52359af7229bb4d81890039d2aa16dd7c"
+        },
+        {
+          "path": "text_encoder/config.json",
+          "size": 592,
+          "sha256": "aa210e6d6abd239a466af57a1dadb62d5ced63295064d295a549e08a6c4a2020"
+        },
+        {
+          "path": "text_encoder/model.fp16.safetensors",
+          "size": 246144864,
+          "sha256": "77795e2023adcf39bc29a884661950380bd093cf0750a966d473d1718dc9ef4e"
+        },
+        {
+          "path": "tokenizer/vocab.json",
+          "size": 1059962,
+          "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+        },
+        {
+          "path": "tokenizer/merges.txt",
+          "size": 524619,
+          "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+        },
+        {
+          "path": "tokenizer/tokenizer_config.json",
+          "size": 806,
+          "sha256": "00439066fcba73de57644cf41e4e3b9f2dbb09d7f3fc2005898ba52399045882"
+        },
+        {
+          "path": "tokenizer/special_tokens_map.json",
+          "size": 472,
+          "sha256": "c4864a9376a8401918425bed71fc14fc0e81f9b59ec45c1cf96cccb2df508eac"
+        },
+        {
+          "path": "feature_extractor/preprocessor_config.json",
+          "size": 342,
+          "sha256": "2a1da83b5e1032aaeef397552ddb408dca0d8cd1dc58f61bf6abf38d6f33a0a2"
+        }
+      ]
+    },
+    {
+      "name": "clip_vith14",
+      "repo_id": "laion/CLIP-ViT-H-14-laion2B-s32B-b79K",
+      "revision": "1c2b8495b28150b8a4922ee1c8edee224c284c0c",
+      "target": "models/clip-vit-h-14",
+      "files": [
+        {
+          "path": "config.json",
+          "size": 4725,
+          "sha256": "50150597fccadc90f3198d1c2caf2c41d88a40908c38fb428ea56c249b501d85"
+        },
+        {
+          "path": "preprocessor_config.json",
+          "size": 316,
+          "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd"
+        },
+        {
+          "path": "model.safetensors",
+          "size": 3944552236,
+          "sha256": "036e6e2bd49697511f4f8b8cb5ee465f93025f7a69a145eadeb9a881ace9b18d"
+        },
+        {
+          "path": "tokenizer.json",
+          "size": 2224041,
+          "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "size": 904,
+          "sha256": "e19f34ef773563fb695f96cfcae1e4c7b112ab6ad532f6962061df5242d924f0"
+        },
+        {
+          "path": "special_tokens_map.json",
+          "size": 389,
+          "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf"
+        },
+        {
+          "path": "vocab.json",
+          "size": 862328,
+          "sha256": "5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363"
+        },
+        {
+          "path": "merges.txt",
+          "size": 524618,
+          "sha256": "f1cd414c2d113a28b296afc0fd66ae854c0e0c34d5de373a2f5b7f62e0c02344"
+        }
+      ]
+    }
+  ],
+  "prompt_source": {
+    "repository": "https://github.com/hu-zijing/B2-DiffuRL",
+    "commit": "e3a9129997dea082d42d046a475c6fd4b619682c",
+    "license": "MIT",
+    "files": [
+      {
+        "path": "template1_train.json",
+        "source": "config/prompt/template1_train.json",
+        "size": 1321,
+        "sha256": "a1868d54763bc38a81f9b0b8f627b351defbf9a75333389b893652cbd5790cc8"
+      },
+      {
+        "path": "template2_train.json",
+        "source": "config/prompt/template2_train.json",
+        "size": 827,
+        "sha256": "597ad19a2ca451659a962706ce46ab1fa2b7e088e89444db63bc8fa64a706cd4"
+      },
+      {
+        "path": "template3_train.json",
+        "source": "config/prompt/template3_train.json",
+        "size": 1168,
+        "sha256": "9f2bc3748540d43a3105c48e3718ec2f60a8d8d9fc405bc48b76dc5963e6b99d"
+      },
+      {
+        "path": "template1_test.json",
+        "source": "config/prompt/template1_test.json",
+        "size": 2640,
+        "sha256": "da4030917b4f4db01f98d8fe5389d42cfea044d81bd72377c822d4c1cfefe16e"
+      },
+      {
+        "path": "template2_test.json",
+        "source": "config/prompt/template2_test.json",
+        "size": 858,
+        "sha256": "cff73ad977c85d67df4254c94dc69960b91707ad930254ce68c3c52bb32538c1"
+      },
+      {
+        "path": "template3_test.json",
+        "source": "config/prompt/template3_test.json",
+        "size": 921,
+        "sha256": "bcf6e4d7556bd214c931a3af65d5f4877fc2d7173e9087706b1159e83d97efbf"
+      }
+    ]
+  },
+  "derived": {
+    "dev_salt": "public-dev-v1-20261031",
+    "public_split_sha256": "987a7d198d93a9b61b440ea7ddcaf44160d95b3fca6589223139ed574313ab60",
+    "global_split_sha256": "dd9c75363a32a8e6925f7be8764e6bfd7778302bad0b1b0293661b7bf51342e2",
+    "counts": {
+      "train": 125,
+      "dev": 64,
+      "final": 256
+    },
+    "train_jsonl": {
+      "size": 5685,
+      "sha256": "baefb45682d6ec9f040e0eec218d51bff76f5877607e397665217132f6e09963"
+    },
+    "dev_jsonl": {
+      "size": 5204,
+      "sha256": "e43ba1371315d564cc13c521d6ba46eb051ef3309b499216c9a9339be263e3d9"
+    },
+    "final_stream": {
+      "size": 24395,
+      "sha256": "755fbaf59fd39c3d523c6246a9ddec0a971f31a2c3c2581a7d9ca34fa3c98776"
+    },
+    "public_identity_file": {
+      "size": 178,
+      "sha256": "c8e659ddb8dfe9a788ffcdc387bccf138e2d51cc88d1cac85482de1ea350bcdf"
+    },
+    "global_identity_file": {
+      "size": 154,
+      "sha256": "9a100bfd6748ff222338defded34411f56d596fbecf10a7de85ffbdeb7a86033"
+    }
+  }
+}

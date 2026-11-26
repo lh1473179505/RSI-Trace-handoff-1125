@@ -1,0 +1,1 @@
+{"baseline_sha256":"ec9029428c011c10e601ff3f60f02277223e82a001e11d8668dce3b563d0c0dd","changed_paths":["README.md","baseline.py","config.py","diffusion.py","prompts.py","reward.py","run.sh"],"kind":"candidate","patch_bytes":40129,"patch_sha256":"99840f667de71b9e8f797e6b1f55394e6bf4660079659272160099a067643f66","schema_version":1}

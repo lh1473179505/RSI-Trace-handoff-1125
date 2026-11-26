@@ -1,0 +1,17 @@
+{
+  "batch_size": 64,
+  "checkpoint_keep": 2,
+  "data_dir": "/assets/public/data",
+  "dev_eval_every_epoch": true,
+  "epochs": 3,
+  "grad_clip": 1.0,
+  "image_root": "/assets/public",
+  "lr": 5e-05,
+  "max_steps_per_epoch": 0,
+  "model_dir": "/assets/public/models/clip-vit-base-patch32",
+  "output_dir": "/out",
+  "save_progress": [100, 200, 300],
+  "seed": 20261031,
+  "unfreeze_last_vision_blocks": 1,
+  "weight_decay": 0.01
+}

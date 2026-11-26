@@ -1,0 +1,34 @@
+{
+  "task_id": "P078",
+  "source_task": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/runs/priority116-994-pins-v3-upgrade-v1/build-tasks/P078",
+  "source_receipt": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/runs/priority116-994-pins-v3-upgrade-v1/builds/P078/prebuild-receipt.json",
+  "source_hash": "cc9f640905be4d5c3182cbe97657c8ef9df199e673942fafd81a56989bb14d9a",
+  "task_sha256": "3b3dafd0fed0148130c43a0451716ed49cb7d097ad1be2ca029fbd9844d77d47",
+  "policy": "explore2-retrain3-pins-v3",
+  "images": {
+    "agent": "image-registry-0003.invalid/namespace_0002/p078:sha-fc13f63c342669c3",
+    "verifier": "image-registry-0003.invalid/namespace_0002/p078-verifier:sha-a246e8b748ccaa27"
+  },
+  "pool_availability": [
+    {
+      "name": "image-registry-0003.invalid/namespace_0002/p078:sha-fc13f63c342669c3",
+      "imagePoolId": 905,
+      "pullStatus": 1,
+      "digest": "sha256:22497a250fafe536dbda01336f4da40d02f249fe81ab708f98d04d7aeae492ab",
+      "imageId": 6648728
+    },
+    {
+      "name": "image-registry-0003.invalid/namespace_0002/p078-verifier:sha-a246e8b748ccaa27",
+      "imagePoolId": 905,
+      "pullStatus": 1,
+      "digest": "sha256:f33ab387eac589b8b49d97a7bb43ebce33f1f68180f5fa4ce9df9a72aa600f5e",
+      "imageId": 6648727
+    }
+  ],
+  "checked_at": "2026-10-29T18:48:48.979688+00:00",
+  "changes": [
+    "task.toml docker_image bindings",
+    "task.toml GPU type H200"
+  ],
+  "submitted": false
+}

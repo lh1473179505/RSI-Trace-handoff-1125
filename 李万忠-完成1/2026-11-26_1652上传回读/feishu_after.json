@@ -1,0 +1,165 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "data": [
+      [
+        "ZQ112",
+        [
+          {
+            "file_token": "OBTtbCKbNoma8PxdlA3czKR4nCv",
+            "name": "synthesize-pruning-2308-03449.zip",
+            "size": 960725
+          }
+        ],
+        [
+          "待返修"
+        ],
+        [
+          {
+            "file_token": "O25fbGabroNLMhxStoycAxBhnfd",
+            "name": "标注记录表_synthesize-pruning-2308-03449_标注模板.xlsm",
+            "size": 17821
+          }
+        ],
+        [
+          {
+            "file_token": "VDoJb0fasoQIkfxevaHcjTMUnzg",
+            "name": "synthesize-pruning-2308-03449.xlsm",
+            "size": 22290
+          }
+        ],
+        null,
+        "2026-11-26 14:52:24（北京时间）复检：答案相似度为 49.25%（Jaccard=0.49253731，交集/并集=66/134）。与本地参考答案 synthesize-pruning-2308-03449.xlsm 的分类选项比较。按单元及字段对齐，忽略多选顺序；不计备注文本、身份字段及双方共同空白。按严格大于85%通过的规则，相似度≤85%，待返修。",
+        "synthesize-pruning-2308-03449",
+        "ZQ045",
+        [
+          {
+            "id": "ou_6598081b163338d07762061939bd4b61",
+            "name": "用户866341"
+          }
+        ],
+        null,
+        [
+          {
+            "file_token": "SrDRbWyK4o9Q4xxjlV9c1y5hn6e",
+            "name": "李万忠_简历.pdf",
+            "size": 341440
+          }
+        ],
+        null,
+        "2026-11-26T14:48:45.783+08:00"
+      ],
+      [
+        "ZQ113",
+        [
+          {
+            "file_token": "NaUBbTGTyons4uxv6VKcPIPvn3f",
+            "name": "synthesize-pruning-2503-21714.zip",
+            "size": 752656
+          }
+        ],
+        [
+          "待返修"
+        ],
+        [
+          {
+            "file_token": "LshebO2TRoXIJSxC088cAb38nhc",
+            "name": "标注记录表_synthesize-pruning-2503-21714_标注模板.xlsm",
+            "size": 18086
+          }
+        ],
+        [
+          {
+            "file_token": "CxNEbTnBkoHapMxTtkncBRVCnHf",
+            "name": "synthesize-pruning-2503-21714.xlsm",
+            "size": 24868
+          }
+        ],
+        null,
+        "2026-11-26 14:52:24（北京时间）复检：答案相似度为 63.20%（Jaccard=0.63197026，交集/并集=170/269）。与本地参考答案 synthesize-pruning-2503-21714.xlsm 的分类选项比较。按单元及字段对齐，忽略多选顺序；不计备注文本、身份字段及双方共同空白。按严格大于85%通过的规则，相似度≤85%，待返修。",
+        "synthesize-pruning-2503-21714",
+        "ZQ045",
+        [
+          {
+            "id": "ou_6598081b163338d07762061939bd4b61",
+            "name": "用户866341"
+          }
+        ],
+        null,
+        [
+          {
+            "file_token": "Bogob12Lmo58HMxYw2ecRtSyn8c",
+            "name": "李万忠_简历.pdf",
+            "size": 341440
+          }
+        ],
+        null,
+        "2026-11-26T14:48:46.694+08:00"
+      ]
+    ],
+    "field_id_list": [
+      "fldmCKuqSe",
+      "fld0H7DoOJ",
+      "fld3abau0B",
+      "fld40FnSIi",
+      "fld4VBoevZ",
+      "fld91MJdfB",
+      "fldBCePqFw",
+      "fldBUxQ94Q",
+      "fldCQ31Zgc",
+      "fldn4dn3d5",
+      "fldOtgOzXK",
+      "flduQu0DZP",
+      "fldVesUA0w",
+      "fldXZfSzoI"
+    ],
+    "field_type_list": [
+      "auto_number",
+      "attachment",
+      "select",
+      "attachment",
+      "attachment",
+      "button",
+      "text",
+      "text",
+      "formula",
+      "user",
+      "attachment",
+      "attachment",
+      "button",
+      "datetime"
+    ],
+    "fields": [
+      "序号",
+      "题包",
+      "状态",
+      "已拆分的模板",
+      "交付文件excel",
+      "领题",
+      "审核理由",
+      "题目编号",
+      "人员ID",
+      "人员",
+      "质检报告",
+      "简历",
+      "提交",
+      "提交时间"
+    ],
+    "has_more": false,
+    "record_id_list": [
+      "reczz28dvUyDII28",
+      "reczz28dvUyDIMmL"
+    ],
+    "rev": 1246,
+    "timezone": "Asia/Shanghai"
+  },
+  "_notice": {
+    "update": {
+      "command": "lark-cli update",
+      "current": "1.0.81",
+      "latest": "1.0.100",
+      "message": "lark-cli 1.0.100 available, current 1.0.81, run: lark-cli update"
+    }
+  }
+}

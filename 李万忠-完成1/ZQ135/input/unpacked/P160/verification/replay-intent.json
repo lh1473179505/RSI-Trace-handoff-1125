@@ -1,0 +1,286 @@
+{
+  "at": "2026-11-03T08:44:40.454231+00:00",
+  "source_revision": "replay-20261101-formal-retrain-score",
+  "mode": "patch_replay",
+  "task_id": "P160",
+  "model": "kimi-k3.1-pro-model_identity_0002",
+  "cluster": 1178,
+  "source_attempt": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261031T084138Z-cluster1178-explore-v78-bf30df",
+  "stored_patch": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261031T084138Z-cluster1178-explore-v78-bf30df/attempt/execution/f10eca81-2c50-49f0-93eb-48949656035a/task-fb9b60__jin2V5d/artifacts/patch/candidate.patch",
+  "stored_patch_sha256": "9c9f555b8f123a5ff001fc333b56c3130df28ec287c1241a89e5440fe352c5b7",
+  "stored_patch_bytes": 12652,
+  "relay_sha256": "282f1116565d3810f8fb499c57f6f4ad59333240b4706a1f6d2099acbff91163",
+  "config_sha": "ff752be3c196090ad8bb80c432ed287f7d921dcec3f1a6b9d635a6927c2f1b4e",
+  "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261103T084439Z-cluster1178-replay-662cbe",
+  "prior_resources": {
+    "at": "2026-11-03T08:44:39.315020+00:00",
+    "histories": [
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/claude-opus-5__claude-code-anthropic/P160/20261030T092043Z-explore-v58-fcf4de",
+        "cpu": {
+          "sid": "89fa3e0d-7b0e-440a-98dd-89654637f5e7",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:09.480877+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-b9304e--a83rctd--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:09.670980+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/claude-opus-5__claude-code-anthropic/P160/20261030T100852Z-explore-v58-82e918",
+        "cpu": {
+          "sid": "eca8fb16-e3c9-47a8-b885-08c267a358ac",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:09.840809+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-7b63f3--jwybg2t--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:10.006733+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/claude-opus-5__claude-code-anthropic/P160/20261030T103607Z-explore-v58-7b6e09",
+        "cpu": {
+          "sid": "34adb8fe-0cee-412a-91ea-a643e4a722c8",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:10.175677+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-ca58dd--947htrv--env",
+            "status": "official_absent_or_closed",
+            "evidence": "HTTP 200 with null status",
+            "checked_at": "2026-11-02T15:14:10.427491+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/deepseek-v4.1-flash-model_identity_0002__claude-code-latest/P160/20261101T183704Z-cluster1178-dsk-explore-92ca39",
+        "cpu": {
+          "sid": "e29b9461-ce3d-4bdd-a64e-3f40cbb1291b",
+          "status": "DONE",
+          "checked_at": "2026-11-02T15:14:10.523066+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-9fe3ce--uvhga6a--env",
+            "status": "DONE",
+            "checked_at": "2026-11-02T15:14:10.693290+00:00"
+          },
+          {
+            "sid": "task-9fe3ce--uvhga6a--verifier--trial",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:10.788111+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T091636Z-explore-v58-31cdee",
+        "cpu": {
+          "sid": "a6a7a084-691e-44bc-828f-da1cb3f1319e",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:10.950329+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-baa083--d6nlid4--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:11.122155+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T141448Z-cluster886-explore-v64-e3aea1",
+        "cpu": {
+          "sid": "d2d64a62-2ff6-4503-81eb-de155b1a5d45",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:11.281146+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-75a4e2--jfuraam--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:11.499116+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T144044Z-cluster886-explore-v64-cf00a0",
+        "cpu": {
+          "sid": "30724801-1062-4c0d-9a1b-4f6c3ad963f2",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:11.660280+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-7aff02--es3f3cv--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:11.844673+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T152148Z-cluster886-explore-v64-d98844",
+        "cpu": {
+          "sid": "1f3b002c-9051-4e71-a777-c19bb02af913",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:12.014029+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-6c67e9--wtdxcw9--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:12.181040+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T155528Z-cluster886-explore-v64-3ff6ea",
+        "cpu": {
+          "sid": "2e39c9ac-6cd3-4796-b03d-8f74d5910d41",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:12.338046+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-73a498--jhl2mlc--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:12.518894+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T162915Z-cluster886-explore-v64-8869bb",
+        "cpu": {
+          "sid": "21111ac3-c8a4-45fd-aede-4d8ddc3cb904",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:12.675478+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-c4a783--r9kygsc--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:12.850749+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T170311Z-cluster886-explore-v64-4df02c",
+        "cpu": {
+          "sid": "2601ec84-7af0-49cb-8307-6513dd3cab50",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:13.007569+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-4dd303--hsnhpez--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:13.197892+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T173705Z-cluster886-explore-v64-f1a4fe",
+        "cpu": {
+          "sid": "0a7b1cb7-138c-4133-b851-6f8e86e53e0f",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:13.356120+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-53205a--x2hebvn--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:13.532632+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T181054Z-cluster886-explore-v64-7dc429",
+        "cpu": {
+          "sid": "1d92cacf-2d12-4fc4-94bb-e52c735d9b7b",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:13.688095+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-ef521c--ii39n6r--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:13.859774+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T184445Z-cluster886-explore-v64-156b28",
+        "cpu": {
+          "sid": "d6b86894-1d0b-4d56-b51b-6b3735714406",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:14.010703+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-2c0470--jb3rgkn--env",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:14.188934+00:00"
+          }
+        ]
+      },
+      {
+        "output": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261031T084138Z-cluster1178-explore-v78-bf30df",
+        "cpu": {
+          "sid": "4446cc9a-d260-4397-8db1-1161c4e2b5cb",
+          "status": "official_absent_or_closed",
+          "evidence": "HTTP 200 with null status",
+          "checked_at": "2026-11-02T15:14:14.369168+00:00"
+        },
+        "gpu": [
+          {
+            "sid": "task-fb9b60--jin2v5d--env",
+            "status": "official_absent_or_closed",
+            "evidence": "HTTP 200 with null status",
+            "checked_at": "2026-11-02T15:14:14.645154+00:00"
+          },
+          {
+            "sid": "task-fb9b60--jin2v5d--verifier--trial",
+            "status": "official_absent_or_closed",
+            "checked_at": "2026-11-02T15:14:14.738068+00:00"
+          }
+        ]
+      }
+    ],
+    "closed_preallocation_exceptions": {
+      "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261030T191851Z-cluster886-explore-v64-1954d0": {
+        "kind": "failed before worker-start/CPU request",
+        "config_sha": "ccd5831131590b3c77057987071b905e4ef8200668a8d9cf968c53f0a17a2a81",
+        "log_sha": "37e3b04c4ee57b833c0112bc95a572e0e6f1ba2646d11046ead50e61c6e06e81"
+      }
+    }
+  },
+  "verifier_enabled": true,
+  "formal_retrain_cap_sec": 43200,
+  "storage_override_mb": null,
+  "declared_storage_mb": [],
+  "task_cpus_override": null,
+  "task_memory_mb_override": null,
+  "agent": "nop",
+  "why_nop": "replay performs no agent work; the stored patch defines the workspace that gets exported"
+}

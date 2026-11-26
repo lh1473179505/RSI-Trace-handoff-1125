@@ -1,0 +1,36 @@
+schema_version = "1.3"
+artifacts = [ "/workspace/submission",]
+
+[task]
+name = "research/align-diffusion-sparse-reward"
+description = "Improve prompt-image alignment of a frozen text-to-image diffusion backbone under a fixed sparse image-level reward, evaluated on held-out compositional prompts."
+keywords = [ "diffusion", "reinforcement-learning", "prompt-alignment", "lora", "single-gpu",]
+[[task.authors]]
+name = "Research task author"
+
+[agent]
+timeout_sec = 14400
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 50400
+
+[environment]
+docker_image = "image-registry-0003.invalid/namespace_0002/paperloop-cpu90-09e01d639ea11583baa2bbaf@sha256:1d944dd437904cae68951db867151498d098d1c1e23d3275c10eb95b162c7b93"
+build_timeout_sec = 7200
+cpus = 8
+memory_mb = 65536
+storage_mb = 131072
+gpus = 1
+gpu_types = [ "H800-80G",]
+network_mode = "no-network"
+
+[verifier.environment]
+build_timeout_sec = 7200
+cpus = 8
+memory_mb = 65536
+storage_mb = 131072
+gpus = 1
+gpu_types = [ "H800-80G",]
+network_mode = "no-network"
+docker_image = "image-registry-0003.invalid/namespace_0002/paperloop-cpu90-09e01d639ea11583baa2bbaf-verifier@sha256:30c3bd48dafa2ddb81a729c6dc24ec1c1ccf1b68b1f1bd1995736632938c6124"

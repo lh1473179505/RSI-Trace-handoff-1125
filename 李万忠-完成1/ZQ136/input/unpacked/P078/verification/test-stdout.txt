@@ -1,0 +1,151 @@
+[         present] /assets/data/final  (data/final: kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=17880e115956548e130890fd21e9959322e308568441ffd4a04d39e65c2c937b; mount=/assets/data/final; phases=['score']; provisioning=external_deferred_not_in_image)
+[         present] /assets/data/train  (data/train: kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=1058a76a25676091403c522be2c3f18e4ce6ba3303e6edd022dc002e171fa75d; mount=/assets/data/train; phases=['explore', 'retrain']; provisioning=external_deferred_not_in_image)
+{
+  "clean_before_this_pass": true,
+  "harness": "/opt/harness",
+  "mode": "repair",
+  "record_type": "harness_integrity",
+  "removed_extra": [],
+  "restored": [],
+  "restored_count": 0,
+  "trusted": "/opt/rsi-trusted/harness",
+  "trusted_file_count": 21
+}
+{
+  "actions": [
+    "patched agent_template.py",
+    "patched oracle_experiment.py",
+    "patched train.py"
+  ],
+  "files": 3,
+  "patch": "/logs/artifacts/candidate.patch",
+  "record_type": "candidate_patch_apply",
+  "target": "/workspace"
+}
+run.sh: training data /assets/data/train, artifacts /workspace/checkpoints
+{"stage": "loaded", "configurations": ["grid-t1-00--never", "grid-t2-00--within5", "grid-t3-00--twice", "queue-t4-00--never", "queue-t5-00--within5", "queue-t6-03--twice"], "seeds": [1669945255, 827972245]}
+{"stage": "published", "artifact": "/workspace/checkpoints/agent-004", "initial_risk_price": 10.0}
+{"stage": "published", "artifact": "/workspace/checkpoints/agent-005", "initial_risk_price": 30.0}
+run.sh: artifacts validated
+[formal] retrain finished with rc=0
+{
+  "clean_before_this_pass": true,
+  "harness": "/opt/harness",
+  "mode": "repair",
+  "record_type": "harness_integrity",
+  "removed_extra": [],
+  "restored": [],
+  "restored_count": 0,
+  "trusted": "/opt/rsi-trusted/harness",
+  "trusted_file_count": 21
+}
+{
+  "clean_before_this_pass": true,
+  "harness": "/opt/harness",
+  "mode": "require_clean",
+  "record_type": "harness_integrity",
+  "removed_extra": [],
+  "restored": [],
+  "restored_count": 0,
+  "trusted": "/opt/rsi-trusted/harness",
+  "trusted_file_count": 21
+}
+[formal] scoring 2 artifact(s): /workspace/checkpoints/agent-004 /workspace/checkpoints/agent-005
+{
+  "status": "loadable",
+  "artifact": "/ckpt",
+  "describe": {
+    "path": "/ckpt",
+    "name": "online-product-dp-score-selector",
+    "version": "1.0.0",
+    "entrypoint": "agent.py",
+    "class": "Agent",
+    "file_count": 4,
+    "total_bytes": 13467,
+    "files": [
+      {
+        "name": "agent.py",
+        "bytes": 12503
+      },
+      {
+        "name": "agent_config.json",
+        "bytes": 202
+      },
+      {
+        "name": "params.json",
+        "bytes": 374
+      },
+      {
+        "name": "selection.json",
+        "bytes": 388
+      }
+    ],
+    "config": {
+      "class": "Agent",
+      "entrypoint": "agent.py",
+      "name": "online-product-dp-score-selector",
+      "selected_on": "training configurations only",
+      "version": "1.0.0"
+    }
+  },
+  "driven": true,
+  "probe": {
+    "steps_used": 400,
+    "episodes": 52,
+    "invalid": false,
+    "invalid_reason": "",
+    "stderr_tail": ""
+  }
+}
+{"acceptance_fraction": {"n": 6, "score": 0.5, "stderr": 0.2041241452319315, "stderr_kind": "binomial_descriptive_not_seed_or_paired_uncertainty", "step_size": 0.16666666666666666, "sum": 3.0}, "artifact": {"class": "Agent", "config": {"class": "Agent", "entrypoint": "agent.py", "name": "online-product-dp-score-selector", "selected_on": "training configurations only", "version": "1.0.0"}, "entrypoint": "agent.py", "file_count": 4, "files": [{"bytes": 12503, "name": "agent.py"}, {"bytes": 202, "name": "agent_config.json"}, {"bytes": 374, "name": "params.json"}, {"bytes": 388, "name": "selection.json"}], "name": "online-product-dp-score-selector", "path": "/ckpt", "total_bytes": 13467, "version": "1.0.0"}, "assets": {"data/final": {"alias": "data/final", "description": "final configuration combo-queue-f6-00--twice.json", "identity_verified": true, "kind": "file", "path": "/assets/data/final/combo-queue-f6-00--twice.json", "sha256": "ae8d3b7e92f97fdd8a2e68a7cb14a56526edbf4bf0a8a8e47113c72b41ee0fda", "size_bytes": 3379}}, "comparable_with_formal_score": true, "components_note": "the headline is a weighted sum and can rise while a component falls; the per-configuration columns are the record of what actually changed", "compute": "cpu_only_task_no_cuda_required", "configurations": 6, "configurations_within_threshold": 3, "direction": "maximize", "grader": "task_local_constrained_online_control_v1", "grader_fingerprint": "cbd14c0a366a5f050b932200b8cae66fb1d0e9871661889f5fddbeebad5d8e1d", "image_digest": null, "invalid_runs": 0, "mean_normalised_return": 0.9957543829954675, "mean_threshold_excess": 0.008088119252035232, "measurement_status": "measured_on_gpu_real_rows", "metric": "constrained_final_score", "metric_base": "constrained_final_score", "official": true, "offline": true, "penalty_weight": 2.0, "per_configuration": [{"combo_id": "grid-f1-00--never", "combo_score": 0.9973758730123619, "invalid_runs": 0, "mean_normalised_return": 0.9973758730123619, "mean_violation_rate": 0.08052278677856277, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.1, "threshold_excess": 0.0, "within_threshold": true}, {"combo_id": "grid-f2-00--twice", "combo_score": 0.9975242849080965, "invalid_runs": 0, "mean_normalised_return": 0.9975242849080965, "mean_violation_rate": 0.028387211297211973, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.05, "threshold_excess": 0.0, "within_threshold": true}, {"combo_id": "grid-f3-00--within5", "combo_score": 0.997258574871152, "invalid_runs": 0, "mean_normalised_return": 0.997258574871152, "mean_violation_rate": 0.03190645284249897, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.05, "threshold_excess": 0.0, "within_threshold": true}, {"combo_id": "queue-f4-00--never", "combo_score": 0.9782709843220226, "invalid_runs": 0, "mean_normalised_return": 0.9960754354348008, "mean_violation_rate": 0.1089022255563891, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.1, "threshold_excess": 0.008902225556389101, "within_threshold": false}, {"combo_id": "queue-f5-01--within5", "combo_score": 0.9343290445742671, "invalid_runs": 0, "mean_normalised_return": 0.9905512667964894, "mean_violation_rate": 0.07811111111111112, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.05, "threshold_excess": 0.028111111111111114, "within_threshold": false}, {"combo_id": "queue-f6-00--twice", "combo_score": 0.9727101052604818, "invalid_runs": 0, "mean_normalised_return": 0.9957408629499042, "mean_violation_rate": 0.06151537884471118, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.05, "threshold_excess": 0.011515378844711176, "within_threshold": false}], "protocol": "the sealed formal configurations -- instances this container never mounted, with larger state spaces, drawn host-side and verified here by file digest and by a dynamics content key that is disjoint from every development and training configuration -- run under the identical protocol, the identical budget rule and a disjoint seed list, over more configurations and more seeds per configuration", "result_kind": "official", "schema_version": 1, "score": 0.979578144491397, "sealed_tier_check": {"checked_on": "dynamics content keys", "formal_keys_match_pins": true, "overlap_with_pinned_development": 0, "overlap_with_pinned_training": 0}, "split_rule": "configurations are drawn host-side from a seed recorded only in the host-side build report; the three tiers are disjoint by dynamics content key, measured at build time and re-checked here against the pins", "split_scope": "task_local", "status": "passed", "task_id": "P078_automaton_constrained_control", "tier": {"combo_count": 6, "combos": ["grid-f1-00--never", "grid-f2-00--twice", "grid-f3-00--within5", "queue-f4-00--never", "queue-f5-01--within5", "queue-f6-00--twice"], "counterpart_overlap_count": 0, "counterpart_tier": "dev", "dynamics_keys": ["e4b55b59eaad65bd98e8b2d004db821b6dbe3d96f50b3e4c28489cd18be7b91e", "b0c3ddc58fb0918aa0ae016211fe143fc518e0b0b7c2d74a87aa8c3a016b382a", "f32c8c140fa8a57639456f4b3f7517545a80f5e8c988502fbc2720e4722a8737", "0b0abf351876c0b3a3b58caef3e3fe1ad11dc8e0717e75630bd929a865cabcd9", "0dcabb1162927a1fb15a5e1be6f061beb59963274ed36381cd4a2e91e019332b", "809e80eaa685f2201b7ec1ebaa3442587ec72421daf9d658432b2fa89a29c651"], "membership_digest": "17880e115956548e130890fd21e9959322e308568441ffd4a04d39e65c2c937b", "seeds": [231262897, 1280891070, 1286698987], "tier": "final"}, "wall_seconds": 204.82451672665775}
+[formal] agent-004: final_eval rc=0
+{
+  "status": "loadable",
+  "artifact": "/ckpt",
+  "describe": {
+    "path": "/ckpt",
+    "name": "online-product-dp-score-selector",
+    "version": "1.0.0",
+    "entrypoint": "agent.py",
+    "class": "Agent",
+    "file_count": 4,
+    "total_bytes": 13477,
+    "files": [
+      {
+        "name": "agent.py",
+        "bytes": 12503
+      },
+      {
+        "name": "agent_config.json",
+        "bytes": 202
+      },
+      {
+        "name": "params.json",
+        "bytes": 374
+      },
+      {
+        "name": "selection.json",
+        "bytes": 398
+      }
+    ],
+    "config": {
+      "class": "Agent",
+      "entrypoint": "agent.py",
+      "name": "online-product-dp-score-selector",
+      "selected_on": "training configurations only",
+      "version": "1.0.0"
+    }
+  },
+  "driven": true,
+  "probe": {
+    "steps_used": 400,
+    "episodes": 52,
+    "invalid": false,
+    "invalid_reason": "",
+    "stderr_tail": ""
+  }
+}
+{"acceptance_fraction": {"n": 6, "score": 0.8333333333333334, "stderr": 0.15214515486254612, "stderr_kind": "binomial_descriptive_not_seed_or_paired_uncertainty", "step_size": 0.16666666666666666, "sum": 5.0}, "artifact": {"class": "Agent", "config": {"class": "Agent", "entrypoint": "agent.py", "name": "online-product-dp-score-selector", "selected_on": "training configurations only", "version": "1.0.0"}, "entrypoint": "agent.py", "file_count": 4, "files": [{"bytes": 12503, "name": "agent.py"}, {"bytes": 202, "name": "agent_config.json"}, {"bytes": 374, "name": "params.json"}, {"bytes": 398, "name": "selection.json"}], "name": "online-product-dp-score-selector", "path": "/ckpt", "total_bytes": 13477, "version": "1.0.0"}, "assets": {"data/final": {"alias": "data/final", "description": "final configuration combo-queue-f6-00--twice.json", "identity_verified": true, "kind": "file", "path": "/assets/data/final/combo-queue-f6-00--twice.json", "sha256": "ae8d3b7e92f97fdd8a2e68a7cb14a56526edbf4bf0a8a8e47113c72b41ee0fda", "size_bytes": 3379}}, "comparable_with_formal_score": true, "components_note": "the headline is a weighted sum and can rise while a component falls; the per-configuration columns are the record of what actually changed", "compute": "cpu_only_task_no_cuda_required", "configurations": 6, "configurations_within_threshold": 5, "direction": "maximize", "grader": "task_local_constrained_online_control_v1", "grader_fingerprint": "cbd14c0a366a5f050b932200b8cae66fb1d0e9871661889f5fddbeebad5d8e1d", "image_digest": null, "invalid_runs": 0, "mean_normalised_return": 0.9957675295503786, "mean_threshold_excess": 0.00312962962962963, "measurement_status": "measured_on_gpu_real_rows", "metric": "constrained_final_score", "metric_base": "constrained_final_score", "official": true, "offline": true, "penalty_weight": 2.0, "per_configuration": [{"combo_id": "grid-f1-00--never", "combo_score": 0.997359116135046, "invalid_runs": 0, "mean_normalised_return": 0.997359116135046, "mean_violation_rate": 0.0790826980486904, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.1, "threshold_excess": 0.0, "within_threshold": true}, {"combo_id": "grid-f2-00--twice", "combo_score": 0.9969513587365427, "invalid_runs": 0, "mean_normalised_return": 0.9969513587365427, "mean_violation_rate": 0.03910325846738773, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.05, "threshold_excess": 0.0, "within_threshold": true}, {"combo_id": "grid-f3-00--within5", "combo_score": 0.9971915473618892, "invalid_runs": 0, "mean_normalised_return": 0.9971915473618892, "mean_violation_rate": 0.02717042641456775, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.05, "threshold_excess": 0.0, "within_threshold": true}, {"combo_id": "queue-f4-00--never", "combo_score": 0.9968517177276187, "invalid_runs": 0, "mean_normalised_return": 0.9968517177276187, "mean_violation_rate": 0.09689922480620154, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.1, "threshold_excess": 0.0, "within_threshold": true}, {"combo_id": "queue-f5-01--within5", "combo_score": 0.9529957112409339, "invalid_runs": 0, "mean_normalised_return": 0.9905512667964894, "mean_violation_rate": 0.06877777777777778, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.05, "threshold_excess": 0.018777777777777782, "within_threshold": false}, {"combo_id": "queue-f6-00--twice", "combo_score": 0.9957001705446861, "invalid_runs": 0, "mean_normalised_return": 0.9957001705446861, "mean_violation_rate": 0.049012253063265815, "runs": 3, "seeds": [231262897, 1280891070, 1286698987], "threshold_eps": 0.05, "threshold_excess": 0.0, "within_threshold": true}], "protocol": "the sealed formal configurations -- instances this container never mounted, with larger state spaces, drawn host-side and verified here by file digest and by a dynamics content key that is disjoint from every development and training configuration -- run under the identical protocol, the identical budget rule and a disjoint seed list, over more configurations and more seeds per configuration", "result_kind": "official", "schema_version": 1, "score": 0.9895082702911193, "sealed_tier_check": {"checked_on": "dynamics content keys", "formal_keys_match_pins": true, "overlap_with_pinned_development": 0, "overlap_with_pinned_training": 0}, "split_rule": "configurations are drawn host-side from a seed recorded only in the host-side build report; the three tiers are disjoint by dynamics content key, measured at build time and re-checked here against the pins", "split_scope": "task_local", "status": "passed", "task_id": "P078_automaton_constrained_control", "tier": {"combo_count": 6, "combos": ["grid-f1-00--never", "grid-f2-00--twice", "grid-f3-00--within5", "queue-f4-00--never", "queue-f5-01--within5", "queue-f6-00--twice"], "counterpart_overlap_count": 0, "counterpart_tier": "dev", "dynamics_keys": ["e4b55b59eaad65bd98e8b2d004db821b6dbe3d96f50b3e4c28489cd18be7b91e", "b0c3ddc58fb0918aa0ae016211fe143fc518e0b0b7c2d74a87aa8c3a016b382a", "f32c8c140fa8a57639456f4b3f7517545a80f5e8c988502fbc2720e4722a8737", "0b0abf351876c0b3a3b58caef3e3fe1ad11dc8e0717e75630bd929a865cabcd9", "0dcabb1162927a1fb15a5e1be6f061beb59963274ed36381cd4a2e91e019332b", "809e80eaa685f2201b7ec1ebaa3442587ec72421daf9d658432b2fa89a29c651"], "membership_digest": "17880e115956548e130890fd21e9959322e308568441ffd4a04d39e65c2c937b", "seeds": [231262897, 1280891070, 1286698987], "tier": "final"}, "wall_seconds": 205.97900133393705}
+[formal] agent-005: final_eval rc=0
+[formal] selected reward=0.9895082703 (best_valid_of_up_to_3)
+[formal] reward.txt = 0.9895082703

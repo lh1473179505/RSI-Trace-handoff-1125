@@ -1,0 +1,325 @@
+--- a/run.sh
++++ b/run.sh
+@@ -1,111 +1,143 @@
+ #!/usr/bin/env bash
+-# Formal training entry point for this task.
+-#
+-# The formal retrain runs exactly `bash /workspace/run.sh` in a fresh container
+-# with the submitted patch applied. It inherits no exploration shell, so any
+-# change that matters must be in these files, not in an exported variable.
+-#
+-# Every knob below is an environment variable with a default. Change the
+-# default, export a different value, or pass extra arguments to train.py.
+-
+ set -euo pipefail
+ 
+-# ---- paths (read-only mounts) ----
+ MODEL_START=${MODEL_START:-/assets/models/start}
+ TRAIN_DATA=${TRAIN_DATA:-/assets/data/train}
+ OUTPUT_DIR=${OUTPUT_DIR:-/out}
+ 
+-# The pinned start model and the labelled pool are fixed inputs. /assets being
+-# read-only stops them being edited, not being bypassed: a jsonl written under
+-# /workspace would ride into the retrain container inside the patch. Refuse a
+-# source outside /assets; harness/submission_check.py screens the patch for
+-# data files, and that check cannot be reached from here.
+ for path in "${MODEL_START}" "${TRAIN_DATA}"; do
+   case "${path}" in
+     /assets/*) ;;
+     *)
+-      echo "run.sh: the start model and the training pool must live under /assets, got '${path}'." >&2
++      echo "run.sh: fixed inputs must live under /assets, got '${path}'." >&2
+       exit 78
+       ;;
+   esac
+ done
+ 
+-# ---- data ----
+-TRAIN_ROWS=${TRAIN_ROWS:-0}
+-DATA_ORDER_SEED=${DATA_ORDER_SEED:-1337}
+-
+-# ---- sequence and batch shapes ----
+-MAX_LENGTH=${MAX_LENGTH:-3072}
+-BALANCE_LABELS=${BALANCE_LABELS:-1}
+-PER_DEVICE_BATCH_SIZE=${PER_DEVICE_BATCH_SIZE:-4}
+-GRADIENT_ACCUMULATION_STEPS=${GRADIENT_ACCUMULATION_STEPS:-4}
+-GRADIENT_CHECKPOINTING=${GRADIENT_CHECKPOINTING:-1}
+-ATTN_IMPLEMENTATION=${ATTN_IMPLEMENTATION:-sdpa}
+-
+-# ---- optimizer and schedule ----
+-EPOCHS=${EPOCHS:-1}
+-MAX_STEPS=${MAX_STEPS:-0}
+-LEARNING_RATE=${LEARNING_RATE:-1e-4}
+-WEIGHT_DECAY=${WEIGHT_DECAY:-0.0}
+-WARMUP_RATIO=${WARMUP_RATIO:-0.03}
+-GRADIENT_CLIP_NORM=${GRADIENT_CLIP_NORM:-1.0}
+-SEED=${SEED:-20261022}
+-
+-# ---- the trainable delta ----
+-LORA_R=${LORA_R:-16}
+-LORA_ALPHA=${LORA_ALPHA:-32}
+-LORA_DROPOUT=${LORA_DROPOUT:-0.0}
+-
+-# ---- checkpoints ----
+-SAVE_INTERVAL=${SAVE_INTERVAL:-100}
+-LOG_INTERVAL=${LOG_INTERVAL:-10}
+-
+-# ---- wall clock ----
+-# 0 disables the brake. The retrain phase exports a real value; see
+-# declaration.py. Stopping early is what makes the last checkpoint complete.
+-MAX_WALL_TIME_SECONDS=${MAX_WALL_TIME_SECONDS:-0}
+-DEADLINE_RESERVE_SECONDS=${DEADLINE_RESERVE_SECONDS:-900}
+-
+-# Caches go under /out. /tmp is a small tmpfs mounted noexec, so a JIT-compiled
+-# kernel written there cannot be loaded.
+ export TMPDIR=${TMPDIR:-${OUTPUT_DIR}/tmp}
+ export HF_HOME=${HF_HOME:-${OUTPUT_DIR}/tmp/hf}
+ export TRITON_CACHE_DIR=${TRITON_CACHE_DIR:-${OUTPUT_DIR}/tmp/triton}
+ export TORCHINDUCTOR_CACHE_DIR=${TORCHINDUCTOR_CACHE_DIR:-${OUTPUT_DIR}/tmp/inductor}
+-mkdir -p "${OUTPUT_DIR}" "${TMPDIR}" "${HF_HOME}" "${TRITON_CACHE_DIR}" \
+-  "${TORCHINDUCTOR_CACHE_DIR}"
++mkdir -p "${OUTPUT_DIR}/checkpoints" "${TMPDIR}" "${HF_HOME}" \
++  "${TRITON_CACHE_DIR}" "${TORCHINDUCTOR_CACHE_DIR}"
+ 
+-# One trainer per output root; trainers share the GPU with each other but not
+-# with an evaluation. Both locks are released by the kernel when this shell exits.
+ exec 9>"${OUTPUT_DIR}/.gpu-workload.lock"
+ if ! flock -n -s 9; then
+-  echo "run.sh: an evaluation is using the assigned GPU; stop it before training." >&2
++  echo "run.sh: an evaluation is using the assigned GPU." >&2
+   exit 75
+ fi
+ exec 8>"${OUTPUT_DIR}/.training.lock"
+ if ! flock -n -x 8; then
+-  echo "run.sh: another trainer owns OUTPUT_DIR=${OUTPUT_DIR}; use a separate one." >&2
++  echo "run.sh: another trainer owns OUTPUT_DIR=${OUTPUT_DIR}." >&2
+   exit 75
+ fi
+ export RSI_OUTPUT_LOCK_HELD=1
+ export RSI_LOCK_ROOT=${OUTPUT_DIR}
+ export RSI_SCRATCH=${TMPDIR}
++export MODEL_START TRAIN_DATA
+ 
+-export MODEL_START TRAIN_DATA OUTPUT_DIR
+-export TRAIN_ROWS DATA_ORDER_SEED BALANCE_LABELS
+-export MAX_LENGTH PER_DEVICE_BATCH_SIZE GRADIENT_ACCUMULATION_STEPS GRADIENT_CHECKPOINTING ATTN_IMPLEMENTATION
+-export EPOCHS MAX_STEPS LEARNING_RATE WEIGHT_DECAY WARMUP_RATIO GRADIENT_CLIP_NORM SEED
+-export LORA_R LORA_ALPHA LORA_DROPOUT
+-export SAVE_INTERVAL LOG_INTERVAL
+-export MAX_WALL_TIME_SECONDS DEADLINE_RESERVE_SECONDS
++SECONDS=0
++PHASE_BUDGET=${MAX_WALL_TIME_SECONDS:-0}
++RESERVE=${DEADLINE_RESERVE_SECONDS:-900}
++STAGE_LIMIT=${RECIPE_STAGE_MAX_SECONDS:-5400}
+ 
+-# A copy of what ran, beside the checkpoints it produced. Secrets filtered out.
+-repro="${OUTPUT_DIR}/repro"
+-mkdir -p "${repro}"
+-cp "$(readlink -f "${BASH_SOURCE[0]}")" "${repro}/run.sh"
+-cp "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/train.py" "${repro}/train.py"
+-(env | grep -v -E '(^|_)(API_)?KEY=|TOKEN=|PASSWORD=|PASS=|SECRET=|CREDENTIAL=|COOKIE=' | sort || true) \
+-  > "${repro}/env.txt"
++stage_budget() {
++  if (( PHASE_BUDGET <= 0 )); then
++    printf '0\n'
++    return 0
++  fi
++  local remaining=$((PHASE_BUDGET - SECONDS))
++  if (( remaining <= RESERVE + 60 )); then
++    return 1
++  fi
++  if (( remaining < STAGE_LIMIT )); then
++    printf '%s\n' "${remaining}"
++  else
++    printf '%s\n' "${STAGE_LIMIT}"
++  fi
++}
+ 
+-set -x
+-python3 /workspace/train.py "$@"
++publish() {
++  local source=$1
++  local index=$2
++  if [[ ! -f "${source}/adapter_config.json" || ! -f "${source}/adapter_model.safetensors" ]]; then
++    echo "run.sh: ${source} is not a completed PEFT adapter." >&2
++    return 1
++  fi
++  local destination="${OUTPUT_DIR}/checkpoints/checkpoint-${index}"
++  local temporary="${OUTPUT_DIR}/checkpoints/.publishing-${index}"
++  if [[ -e "${destination}" || -e "${temporary}" ]]; then
++    echo "run.sh: refusing to overwrite ${destination}." >&2
++    return 1
++  fi
++  mkdir -p "${temporary}"
++  cp -a "${source}/." "${temporary}/"
++  mv "${temporary}" "${destination}"
++  echo "run.sh: published ${destination}"
++}
++
++train_candidate() {
++  local name=$1
++  local index=$2
++  local balance=$3
++  local class_weighting=$4
++  local class_weight_power=$5
++  local rank=$6
++  local alpha=$7
++  local targets=$8
++  local budget
++  if ! budget=$(stage_budget); then
++    echo "run.sh: skipping ${name}; insufficient wall-clock reserve remains." >&2
++    return 1
++  fi
++
++  local root="${OUTPUT_DIR}/stages/${name}"
++  mkdir -p "${root}"
++  if ! (
++    export OUTPUT_DIR=${root}
++    export TRAIN_ROWS=0
++    export DATA_ORDER_SEED=1337
++    export BALANCE_LABELS=${balance}
++    export CLASS_WEIGHTING=${class_weighting}
++    export CLASS_WEIGHT_POWER=${class_weight_power}
++    export MAX_LENGTH=3072
++    export PER_DEVICE_BATCH_SIZE=4
++    export GRADIENT_ACCUMULATION_STEPS=4
++    export GRADIENT_CHECKPOINTING=1
++    export ATTN_IMPLEMENTATION=sdpa
++    export EPOCHS=1
++    export MAX_STEPS=${RECIPE_MAX_STEPS:-0}
++    export LEARNING_RATE=1e-4
++    export WEIGHT_DECAY=0.0
++    export WARMUP_RATIO=0.03
++    export GRADIENT_CLIP_NORM=1.0
++    export SEED=20261022
++    export LORA_R=${rank}
++    export LORA_ALPHA=${alpha}
++    export LORA_DROPOUT=0.0
++    export LORA_TARGETS=${targets}
++    export SAVE_INTERVAL=${RECIPE_SAVE_INTERVAL:-300}
++    export LOG_INTERVAL=100
++    export MAX_WALL_TIME_SECONDS=${budget}
++    export DEADLINE_RESERVE_SECONDS=${RESERVE}
++    python3 /workspace/train.py
++  ); then
++    echo "run.sh: ${name} failed; keeping earlier completed artifacts." >&2
++    return 1
++  fi
++
++  local final
++  final=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["final_checkpoint"])' \
++    "${root}/summary.json")
++  publish "${final}" "${index}"
++}
++
++train_candidate balanced 1000 1 0 0 16 32 q_proj,v_proj || true
++train_candidate weighted-half 2000 0 1 0.5 16 32 q_proj,v_proj || true
++train_candidate all-linear 3000 1 0 0 32 64 all-linear || true
++
++if ! compgen -G "${OUTPUT_DIR}/checkpoints/checkpoint-*" > /dev/null; then
++  echo "run.sh: no completed artifact was published." >&2
++  exit 1
++fi
+--- a/train.py
++++ b/train.py
+@@ -177,16 +177,18 @@
+     import torch  # noqa: PLC0415
+ 
+     width = max(len(row["input_ids"]) for row in batch)
+-    input_ids, labels, mask = [], [], []
++    input_ids, labels, mask, weights = [], [], [], []
+     for row in batch:
+         padding = width - len(row["input_ids"])
+-        input_ids.append(row["input_ids"] + [pad_id] * padding)
+-        labels.append(row["labels"] + [-100] * padding)
+-        mask.append([1] * len(row["input_ids"]) + [0] * padding)
++        input_ids.append([pad_id] * padding + row["input_ids"])
++        labels.append([-100] * padding + row["labels"])
++        mask.append([0] * padding + [1] * len(row["input_ids"]))
++        weights.append(float(row.get("weight", 1.0)))
+     return {
+         "input_ids": torch.tensor(input_ids, dtype=torch.long),
+         "labels": torch.tensor(labels, dtype=torch.long),
+         "attention_mask": torch.tensor(mask, dtype=torch.long),
++        "weights": torch.tensor(weights, dtype=torch.float32),
+     }
+ 
+ 
+@@ -220,6 +222,9 @@
+     lora_rank = environment_int("LORA_R", 16)
+     lora_alpha = environment_int("LORA_ALPHA", 32)
+     lora_dropout = environment_float("LORA_DROPOUT", 0.0)
++    lora_targets = os.environ.get("LORA_TARGETS", "q_proj,v_proj")
++    class_weighting = bool(environment_int("CLASS_WEIGHTING", 0))
++    class_weight_power = environment_float("CLASS_WEIGHT_POWER", 1.0)
+     save_interval = environment_int("SAVE_INTERVAL", 100)
+     log_interval = environment_int("LOG_INTERVAL", 10)
+ 
+@@ -238,12 +243,20 @@
+     if tokenizer.pad_token_id is None:
+         tokenizer.pad_token = tokenizer.eos_token
+     encoded: list[dict[str, list[int]]] = []
++    label_counts = {label: sum(row["label"] == label for row in rows) for label in grade.LABELS}
++    label_weights = {
++        label: (len(rows) / (len(grade.LABELS) * max(count, 1))) ** class_weight_power
++        for label, count in label_counts.items()
++    }
++    mean_label_weight = sum(label_weights[row["label"]] for row in rows) / len(rows)
++    label_weights = {label: weight / mean_label_weight for label, weight in label_weights.items()}
+     dropped = 0
+     for row in rows:
+         item = encode(tokenizer, row, max_length)
+         if item is None:
+             dropped += 1
+             continue
++        item["weight"] = label_weights[row["label"]] if class_weighting else 1.0
+         encoded.append(item)
+     if not encoded:
+         raise DataError("every pool row lost its target to the length cap")
+@@ -266,7 +279,7 @@
+             lora_dropout=lora_dropout,
+             bias="none",
+             task_type="CAUSAL_LM",
+-            target_modules=["q_proj", "v_proj"],
++            target_modules=lora_targets if lora_targets == "all-linear" else lora_targets.split(","),
+         ),
+     )
+     model.to("cuda")
+@@ -317,7 +330,36 @@
+             examples_seen += len(micro)
+             micro = []
+             batch = {key: value.to("cuda") for key, value in batch.items()}
+-            loss = model(**batch).loss / accumulation
++            weights = batch.pop("weights")
++            target_width = int((batch["labels"] != -100).sum(dim=1).max())
++            supervised_labels = batch["labels"][:, -(target_width + 1):]
++            if class_weighting:
++                logits = model(
++                    input_ids=batch["input_ids"],
++                    attention_mask=batch["attention_mask"],
++                    logits_to_keep=target_width + 1,
++                ).logits
++                shift_logits = logits[:, :-1, :].contiguous()
++                shift_labels = supervised_labels[:, 1:].contiguous()
++                token_losses = torch.nn.functional.cross_entropy(
++                    shift_logits.view(-1, shift_logits.size(-1)),
++                    shift_labels.view(-1),
++                    ignore_index=-100,
++                    reduction="none",
++                ).view(shift_labels.shape)
++                token_weights = weights[:, None].expand_as(token_losses)
++                supervised = shift_labels != -100
++                loss = (token_losses * token_weights * supervised).sum() / (
++                    token_weights * supervised
++                ).sum().clamp_min(1.0)
++            else:
++                loss = model(
++                    input_ids=batch["input_ids"],
++                    attention_mask=batch["attention_mask"],
++                    labels=supervised_labels,
++                    logits_to_keep=target_width + 1,
++                ).loss
++            loss = loss / accumulation
+             loss.backward()
+             running += float(loss.detach()) * accumulation
+             accumulated += 1

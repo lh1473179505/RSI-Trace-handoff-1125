@@ -1,0 +1,125 @@
+# fam-onpolicy-rollout: on-policy generation plus training.
+# Shared pip profile id: pdp-v1-rollout-vllm@2.0.0
+# Members: 97 of the 135 built task packages. The exact id list lives in
+# reports/shared-dependency-light/profile-adoption-matrix.json (a task declares
+# membership by dependency_family in its own task.toml; this file never names
+# tasks, so the two cannot drift apart silently).
+#
+# Versions pinned. Hashes still NOT pinned in this file, but the per-pin
+# digests published by the approved index are now collected in
+# reports/shared-dependency-light/declared-pin-digests.json, which is what a
+# --require-hashes file would be built from. resolve_wheelhouse.sh: pending.
+#
+# STATE OF EVERY LINE BELOW: declared / NOT installed / NOT resolver-checked /
+# GPU_UNVERIFIED. Nothing in this campaign has been installed and no profile has
+# ever been run on this base image.
+#
+# torch itself is NOT listed: it comes from the digest-pinned base image
+# (torch 2.8.0 + cu128) and must not be replaced by a resolver. check_image.py
+# asserts the base version survived the install. That the base image really
+# carries torch 2.8.0 is UNKNOWN: the image has never been pulled (public
+# registry DNS is unreachable from the preparation host).
+#
+# ---------------------------------------------------------------------------
+# CHANGE RECORD v1 -> v2, 2026-10-22T19:34:35Z, by the shared dependency owner
+# (sole writer of docker/families/**). v1 of this file is preserved verbatim at
+# reports/shared-dependency-light/backups/fam-onpolicy-rollout.requirements.v1-6b0e38da.txt
+# (sha256 6b0e38da11957bab1565c0f053c8cf7875751d95290ea2305dd9832388a612cb).
+#   1. transformers 4.55.4 -> 4.57.6 and tokenizers 0.21.4 -> 0.22.1
+#   2. opencv-python-headless==4.11.0.86 added (was an unpinned transitive dep)
+#   3. pillow==11.0.0 added (was an unpinned transitive dep)
+#   4. pyyaml==6.0.2 hoisted from 126 individual task pins (9 packages had none)
+# To revert: restore the three v1 values (transformers==4.55.4,
+# tokenizers==0.21.4) and delete the two added lines. Reverting is safe: no
+# task file references any of these versions. Deleting the pyyaml line would
+# re-expose the 9 packages that never declared it.
+# ---------------------------------------------------------------------------
+
+# ---- transformers stack ----
+# v1 reason, preserved: "4.55.4, not latest: vllm 0.11.0 asks for
+# transformers>=4.55.2 with no upper bound, so an unpinned resolve lands on the
+# 5.x API break that vllm 0.11.0 predates. Same pin and same reason as the
+# reference tree's rollout task."
+# v2: that reason is about avoiding 5.x, and 4.57.6 is not 5.x, so the pin stays
+# inside the documented intent while removing the campaign's second transformers
+# line. Measured from wheel metadata, not assumed:
+#   vllm 0.11.0        requires transformers>=4.55.2 (no upper bound)
+#   xgrammar 0.1.25    requires transformers>=4.38.0
+#   peft 0.20.0        requires transformers (unconstrained)
+#   transformers 4.57.6 requires tokenizers>=0.22,<=0.23  -> 0.22.1
+# 4.57.6 also contains transformers/models/qwen3_vl (10 members read from the
+# wheel's own zip index), which 4.55.4 does not, so a qwen3_vl backbone no
+# longer needs a per-task exception.
+# UNTESTED at runtime: vLLM tracks transformers internals, and "the resolver
+# permits it" is not "the pair runs". A representative GPU run is the only thing
+# that would settle it; nobody has run one on this base image.
+transformers==4.57.6
+tokenizers==0.22.1
+accelerate==1.14.0
+peft==0.20.0
+datasets==4.8.5
+safetensors==0.8.0
+sentencepiece==0.2.2
+huggingface-hub==0.35.3
+
+# ---- rollout engine ----
+# Used by the evaluators when importable, and available to a candidate that
+# wants faster generation. The baseline trainers do not require it: they
+# generate with transformers, so a vllm/torch mismatch cannot silently become a
+# training failure. harness/generate.py records which backend produced a score.
+# 72 of the 97 member packages additionally assert vllm.__version__ == 0.11.0.x
+# in their own environment/check_image.py, so this version is not a preference.
+vllm==0.11.0
+xformers==0.0.32.post1
+
+# ---- image decoding and vision preprocessing ----
+# Both lines were already being installed as transitive dependencies of vllm;
+# pinning them makes the resolution deterministic instead of date-dependent.
+# opencv-python-headless: vllm 0.11.0 requires >=4.11.0 (metadata line 57) and
+# every release from 4.12.0.88 upward requires numpy>=2, which contradicts the
+# numpy==1.26.4 pin below. 4.11.0.86 is therefore the only version that
+# satisfies both, not a chosen preference. (Read from the Requires-Dist of the
+# 12 newest releases.)
+# pillow: vllm 0.11.0 requires pillow unconstrained (metadata line 40) and its
+# dependency mistral-common 1.12.0 requires pillow>=10.3.0; torchvision 0.23.0
+# requires pillow!=8.3.*,>=5.3.0. 11.0.0 satisfies all three and equals the
+# value the two member packages that pin pillow themselves already use, so no
+# task file has to change. The sft profile pins 11.1.0 because its own member
+# pin is 11.1.0; unifying the two lines would require those task owners to
+# agree and is deliberately not done here.
+opencv-python-headless==4.11.0.86
+pillow==11.0.0
+
+# ---- asset-manifest reader ----
+# NEW in v2. pyyaml was pinned by 126 of the 135 task packages individually and
+# by NEITHER family, which left two problems: 126 identical per-paper pins, and
+# 9 packages with no pyyaml declaration at all. It is not optional for any of
+# them: the shared support module every package imports reads the asset lock
+# with it (template/support/rsi_task_support/assets.py:482 `import yaml`), and
+# the 9 undeclared packages all have harness/solution files that go through that
+# module. Hoisting it here fixes those 9 without touching any task file and
+# makes the other 126 task-level pins redundant-but-equal (their owners may
+# delete them; that is their write, not mine).
+# 6.0.2 is the version all 126 of them already pin, so nothing changes value.
+pyyaml==6.0.2
+
+# ---- numerics and io ----
+# 1.26.4 rather than 2.x: the 2.0 ABI break affects compiled extensions here.
+numpy==1.26.4
+pandas==2.2.3
+# 21.0.0, not 17.0.0: datasets 4.8.5 requires pyarrow>=21.0.0
+# (reports/dependency-pin-consistency.json, evidence/pyarrow-21-metadata.json).
+pyarrow==21.0.0
+scipy==1.13.1
+
+# ---- final-answer grader runtime ----
+# The shared pinned grader (template/support/vendor/justrl_evals/utils.py,
+# upstream grade_answer_verl) imports sympy and pylatexenc. Both are listed
+# explicitly so the grader cannot depend on a transitive pin: sympy 1.14.0 and
+# pylatexenc 2.10 are the versions the host CPU check environment exercised it
+# with (reports/cpu-runtime.json, logs/review/mathgrade-protocol-probe.json).
+# pylatexenc 2.10 is sdist-only on the approved index, so an offline build must
+# stage the sdist and have a PEP 517 backend available. It is pure Python, so no
+# compiler is needed for it.
+sympy==1.14.0
+pylatexenc==2.10

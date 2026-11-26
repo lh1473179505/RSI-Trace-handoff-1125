@@ -1,0 +1,19 @@
+# Task-specific additions on top of docker/families/fam-sft-preference/requirements.txt.
+#
+# There are none, and that is a fact about this task rather than an omission.
+# Everything this package runs -- the finite-model simulator, the acceptance
+# automata, the exact reference computations, the child-process protocol, the
+# evaluators and the baseline learner -- is pure Python standard library. No
+# array library, no simulator package, no model runtime is imported by any file
+# under harness/ or solution/, which is why every self-check in this package
+# runs unchanged on the isolated CPU interpreter that has no torch.
+#
+# DEPENDENCY-FAMILY NOTE: the two shared families in docker/families/ are
+# transformer stacks and this task is not a language task. fam-sft-preference
+# is declared for one reason only -- the digest-pinned base image -- and the
+# transformer packages it installs are unused here. check_image.py asserts that
+# the base torch survived the install (so the image is the one it claims to be)
+# and does not assert anything about packages this task never imports.
+#
+# NOT VERIFIED, and this file is not evidence to the contrary: no image has
+# been built for this task, so the family set has never been resolved here.

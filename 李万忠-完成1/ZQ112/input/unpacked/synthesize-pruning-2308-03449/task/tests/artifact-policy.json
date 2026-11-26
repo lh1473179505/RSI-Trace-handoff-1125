@@ -1,0 +1,14 @@
+{
+  "kind": "structured_model_directory",
+  "required_files": [
+    "config.json",
+    "model.safetensors"
+  ],
+  "validation": "trusted eval_spec.validate_artifact: real directory; config parsed-equal to the fixed checkpoint; safetensors float32 with identical key set and shapes; finite values; every structured unit all-zero or dense; measured FLOPs compression in [0.699, 0.701]; then held-out QNLI accuracy",
+  "max_checkpoints": 3,
+  "selection_rule": "best_valid",
+  "direction": "maximize",
+  "candidate_manifest": "candidates.json",
+  "candidate_manifest_max_bytes": 1048576,
+  "extra_files": "allowed inside a candidate directory but ignored by the scorer"
+}

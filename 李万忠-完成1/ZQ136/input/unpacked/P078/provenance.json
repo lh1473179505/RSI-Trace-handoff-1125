@@ -1,0 +1,25 @@
+{
+  "paper_id": "P078",
+  "family": "rl",
+  "trace_id": "f99f01ddecd9e9d64e9f2f7c3449a4e9",
+  "source_run": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P078/20261029T184814Z-ckptv3-71e991",
+  "source_trial": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P078/20261029T184814Z-ckptv3-71e991/attempt/execution/6ab7a385-60c9-4bce-a55e-ae71a661b303/task-0b17ac__DqN6oGX",
+  "source_task": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P078/20261029T184814Z-ckptv3-71e991/package/task",
+  "source_trajectory_sha256": "04768f7bbe08969c9e98c8ad6fe6e52518705a3c2c005f445d0816a176ebbcba",
+  "source_native_result_sha256": "a7da7b2e9f81f7eca40b2dcd96ac77b01e2ae8ef1869bac20074597aef75aaff",
+  "copied_trace_file_sha256": "f38db0908e27f13cc0afcc21572cd6208b9c099b3c011073b9f0e8b94b1794a0",
+  "task_inventory_sha256": "617c867ac8981ccba2406b51cf4e5fec5e3192288eef346b19140b65f3e3c280",
+  "patch_sha256": "eb65acc6cca8f39c7c586af026b3e824a31842e899b66cdaadd3fcc1dbaf454c",
+  "assistant_turns": 147,
+  "main_agent_steps": 147,
+  "sessions": 1,
+  "compaction_boundaries": 1,
+  "export_redactions": {
+    "token_pattern": 0
+  },
+  "exporter_source_sha256": "f6b8c21c9970ff6c7681691e3f5d6785ff63b370e2fb47ed0fe658f7abb7ed7b",
+  "task_sources_preserved_except_documented_credential_redactions": true,
+  "score_patch_identity_verified": true,
+  "formal_score_available": true,
+  "replay_link": null
+}

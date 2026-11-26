@@ -1,0 +1,49 @@
+{
+  "paper_id": "synthesize-pruning-2503-21714",
+  "family": "pruning",
+  "model": "kimi-k3.1-pro-model_identity_0002",
+  "metric": "disagreement_subset_accuracy",
+  "metric_direction": "maximize",
+  "metric_value": 0.8697940707206726,
+  "native_score_field": "reward",
+  "native_score": 0.8697940707206726,
+  "score_status": "valid",
+  "score_error": null,
+  "recovered": false,
+  "selection_rule": "best_valid",
+  "selected_progress": 300,
+  "verifier_job_id": "1d5a2e1d-cd96-469c-9ea2-85a33883b804",
+  "source_agent_job_id": "f6700b29-64c3-4f7c-820e-80d2bc12f126",
+  "source_revision": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-pipeline/runs/ai4ai-five-domains-1400-v3-r2/items/synthesize-pruning-2503-21714/revisions/001",
+  "receipt_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/46e961be0a7f03423a1437efc363f5c9/attempts/001/verification/receipt.json",
+  "receipt_sha256": "9dbb67f167846f6201665195013731047a59fc530d233de67a16a16ba475164d",
+  "contract_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/46e961be0a7f03423a1437efc363f5c9/task/task_contract.json",
+  "contract_sha256": "c16a89a79eea9f0e1fe67effadc4b409d546744ad34218cd45ca96fe493b3720",
+  "score_file": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/46e961be0a7f03423a1437efc363f5c9/attempts/001/verification/raw/verifier/reward.txt",
+  "score_sha256": "d496bc54d33692f48a2f9987fac86862c1415557cf9b23800f496d7464af200e",
+  "baseline_metric_value": 0.12505720555782318,
+  "optimal_metric_value": 1.0,
+  "normalized_reward": 0.8511834943879495,
+  "normalized_reward_clipped_0_1": 0.8511834943879495,
+  "normalization_status": "available",
+  "normalization_reason": "采用任务定义的普通剪枝参照，不将 dense 模型的准确率当作基线。",
+  "baseline_kind": "measured_standard_recipe_same_metric",
+  "baseline_definition": "普通幅值剪枝参照；同一 dense/剪枝预测分歧子集",
+  "bound_definition": "冻结指标的数学最优端点；未证明在任务资源与有效性约束下可达到。",
+  "baseline_and_bound_evidence": [
+    {
+      "path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/46e961be0a7f03423a1437efc363f5c9/attempts/001/verification/raw/verifier/candidate-scores.json",
+      "sha256": "7722ff9efc2f90b55b1dcd7173b04163e98e4d9907568f5bd87009597c8105ca",
+      "field": "diagnostics.reference.reference_subset_accuracy"
+    },
+    {
+      "path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/ai4ai-trajectory/.state/verify/jobs/46e961be0a7f03423a1437efc363f5c9/task/task_contract.json",
+      "sha256": "c16a89a79eea9f0e1fe67effadc4b409d546744ad34218cd45ca96fe493b3720",
+      "field": "metric"
+    }
+  ],
+  "alternate_baselines": [],
+  "metric_definition": "Accuracy on the frozen held-out subset of examples where the fixed dense reference and the fixed ordinary magnitude-pruned reference predict different classes. A candidate is eligible only if its overall held-out accuracy is at least the reference model's overall held-out accuracy minus 0.01 (absolute).",
+  "normalization_formula": "(metric_value - baseline_metric_value) / (optimal_metric_value - baseline_metric_value)",
+  "causal_exploration_effect": "not_established_by_this_normalization"
+}

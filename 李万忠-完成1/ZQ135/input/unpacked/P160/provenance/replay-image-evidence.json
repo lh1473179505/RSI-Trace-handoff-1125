@@ -1,0 +1,8 @@
+{
+  "images": {
+    "agent": "image-registry-0003.invalid/namespace_0002/p160:sha-b64370fc7895c849",
+    "verifier": "image-registry-0003.invalid/namespace_0002/p160-verifier:sha-0fbf2b6b6fb2930c"
+  },
+  "pool_availability": [],
+  "identity_source": "saved_replay_task.toml_no_readiness_receipt"
+}

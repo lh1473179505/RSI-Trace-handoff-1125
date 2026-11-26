@@ -1,0 +1,10 @@
+# Nested handoff zip (>50MB; source tree is the repo). Sidecar hash kept.
+RSI-Trace交接包-2026-11-26.zip
+_pack_handoff_zip.py
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.bak_exclude
+.git.bak/

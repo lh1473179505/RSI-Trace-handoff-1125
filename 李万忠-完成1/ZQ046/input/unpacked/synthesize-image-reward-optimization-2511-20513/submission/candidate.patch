@@ -1,0 +1,1141 @@
+diff --git a/config.json b/config.json
+index c5b50e282714978200fc951c5cde44418d846fdc..bad7b65b9005564c5ced7ef3f6985d505ff443eb 100644
+--- a/config.json
++++ b/config.json
+@@ -2,16 +2,22 @@
+   "batch_size": 64,
+   "checkpoint_keep": 2,
+   "data_dir": "/assets/public/data",
+-  "dev_eval_every_epoch": true,
+-  "epochs": 3,
++  "epochs": 2,
++  "refine_epochs": 1,
+   "grad_clip": 1.0,
+   "image_root": "/assets/public",
+   "lr": 5e-05,
+-  "max_steps_per_epoch": 0,
++  "text_lr": 2e-05,
++  "refine_lr": 5e-06,
++  "refine_text_lr": 5e-06,
++  "score_scale": 1.0,
+   "model_dir": "/assets/public/models/clip-vit-base-patch32",
+   "output_dir": "/out",
+-  "save_progress": [100, 200, 300],
+   "seed": 20261031,
+   "unfreeze_last_vision_blocks": 1,
+-  "weight_decay": 0.01
++  "unfreeze_last_text_blocks": 1,
++  "weight_decay": 0.01,
++  "adapter_rank": 8,
++  "adapter_steps": 200,
++  "adapter_lr": 0.001
+ }
+diff --git a/delta_eval.py b/delta_eval.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e966b3ef33b0b8d83c1e572856fd367df5584b71
+--- /dev/null
++++ b/delta_eval.py
+@@ -0,0 +1,101 @@
++import argparse
++import json
++from pathlib import Path
++
++import torch
++from safetensors.torch import load_file, save_file
++
++import data
++import model_utils
++from head_experiments import differences, pair_tensors, raw_features
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--checkpoint", type=Path, required=True)
++    parser.add_argument("--projection", type=Path, required=True)
++    parser.add_argument("--text", type=Path, required=True)
++    parser.add_argument("--output", type=Path)
++    args = parser.parse_args()
++    device = model_utils.require_one_gpu()
++    config = json.loads(Path("/workspace/config.json").read_text())
++    model, processor, tokenizer = model_utils.load_base(config["model_dir"], device)
++    model = model_utils.load_artifact_model(config["model_dir"], args.checkpoint, device)
++    train_records, users, _ = data.load_split(config["data_dir"], "train")
++    dev_records, _, _ = data.load_split(config["data_dir"], "dev")
++    train_paths, train_index = data.image_paths(train_records, config["image_root"])
++    dev_paths, dev_index = data.image_paths(dev_records, config["image_root"])
++    train_bank = model_utils.preprocess_paths(train_paths, processor).to(device)
++    dev_bank = model_utils.preprocess_paths(dev_paths, processor).to(device)
++    train_hidden, train_image, train_text_hidden, train_text = raw_features(model, train_bank, tokenizer, train_records, device)
++    dev_hidden, dev_image, dev_text_hidden, dev_text = raw_features(model, dev_bank, tokenizer, dev_records, device)
++    train_pairs = pair_tensors(train_records, users, data.record_image_index(train_records, train_index), device)
++    dev_pairs = pair_tensors(dev_records, users, data.record_image_index(dev_records, dev_index), device)
++    projection = load_file(str(args.projection))
++    text = load_file(str(args.text))
++    pd = projection["projection_delta"].to(device)
++    vd = projection["vision_delta"].to(device)
++    td = text["text_delta"].to(device)
++    qd = text.get("text_projection_delta")
++    if qd is not None:
++        qd = qd.to(device)
++        text_adjustment = torch.matmul(dev_text_hidden, qd.transpose(-1, -2)) + td
++        train_text_adjustment = torch.matmul(train_text_hidden, qd.transpose(-1, -2)) + td
++    else:
++        text_adjustment = td
++        train_text_adjustment = td
++    projection_adjustment = torch.matmul(dev_hidden, pd.transpose(-1, -2)) + vd
++    train_projection_adjustment = torch.matmul(train_hidden, pd.transpose(-1, -2)) + vd
++    results = []
++    best = -1.0
++    best_weights = None
++    for projection_weight in [0.0, 0.25, 0.5, 0.75, 1.0, 1.25]:
++        for text_weight in [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]:
++            delta, signs = differences(dev_image + projection_weight * projection_adjustment,
++                                       dev_text + text_weight * text_adjustment, dev_pairs)
++            correct = (signs * delta > 0).float()
++            accuracy = correct.mean().item()
++            results.append({"projection": projection_weight, "text": text_weight,
++                            "dev": accuracy, "per_user": correct.mean(dim=1).tolist()})
++            if accuracy > best:
++                best = accuracy
++                best_weights = (projection_weight, text_weight)
++    results.sort(key=lambda row: row["dev"], reverse=True)
++    per_user_choices = []
++    per_user_accuracies = []
++    for user_index in range(len(users)):
++        row = max(results, key=lambda item: item["per_user"][user_index])
++        per_user_choices.append({"projection": row["projection"], "text": row["text"]})
++        per_user_accuracies.append(row["per_user"][user_index])
++    print(json.dumps({"best_weights": best_weights, "best_dev": best,
++                      "per_user_dev": sum(per_user_accuracies) / len(users),
++                      "per_user_choices": per_user_choices,
++                      "top": results[:12]}, indent=1), flush=True)
++    if args.output:
++        pw, tw = best_weights
++        combined = {"projection_delta": (pw * pd).cpu(), "vision_delta": (pw * vd).cpu(),
++                    "text_delta": (tw * td).cpu()}
++        if qd is not None:
++            combined["text_projection_delta"] = (tw * qd).cpu()
++        save_file(combined, str(args.output))
++        args.output.with_suffix(".json").write_text(json.dumps({
++            "projection_weight": pw, "text_weight": tw, "best_dev": best,
++            "per_user_choices": per_user_choices,
++            "top": results[:12]}, indent=1) + "\n")
++        per_user_path = args.output.with_name(args.output.stem + "-per-user.safetensors")
++        pw_tensor = torch.tensor([row["projection"] for row in per_user_choices], dtype=pd.dtype)
++        tw_tensor = torch.tensor([row["text"] for row in per_user_choices], dtype=td.dtype)
++        per_user = {"projection_delta": (pw_tensor[:, None, None].to(device) * pd).cpu(),
++                    "vision_delta": (pw_tensor[:, None, None].to(device) * vd).cpu(),
++                    "text_delta": (tw_tensor[:, None, None].to(device) * td).cpu()}
++        if qd is not None:
++            per_user["text_projection_delta"] = (tw_tensor[:, None, None].to(device) * qd).cpu()
++        save_file(per_user, str(per_user_path))
++    pw, tw = best_weights
++    delta, signs = differences(train_image + pw * train_projection_adjustment,
++                               train_text + tw * train_text_adjustment, train_pairs)
++    print(json.dumps({"train_accuracy": (signs * delta > 0).float().mean().item()}), flush=True)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/export_deltas.py b/export_deltas.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..6181874e7634d5c05e20e0d76510074ad01ff78b
+--- /dev/null
++++ b/export_deltas.py
+@@ -0,0 +1,69 @@
++import argparse
++import json
++from pathlib import Path
++import sys
++
++import torch
++from safetensors.torch import load_file
++
++import data
++import model_utils
++
++sys.path.insert(0, "/opt/harness")
++from checkpoint_retention import CheckpointStore
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--backbone", type=Path, required=True)
++    parser.add_argument("--deltas", type=Path, required=True)
++    parser.add_argument("--store", type=Path, required=True)
++    parser.add_argument("--progress", type=int, default=100)
++    parser.add_argument("--scale", type=float, default=1.0)
++    args = parser.parse_args()
++    device = model_utils.require_one_gpu()
++    config = json.loads(Path("/workspace/config.json").read_text())
++    _, users, _ = data.load_split(config["data_dir"], "train")
++    backbone = load_file(str(args.backbone))
++    deltas = load_file(str(args.deltas))
++    config_bytes = (Path(config["model_dir"]) / "config.json").read_bytes()
++    store = CheckpointStore(args.store, 1)
++    with store.saving(args.progress, pins=("best", "final")) as writing:
++        for index, user in enumerate(users):
++            state = {name: value.clone() for name, value in backbone.items()}
++            projection_delta = deltas.get("projection_delta")
++            if projection_delta is not None:
++                weight = (backbone["visual_projection.weight"].to(device)
++                          + args.scale * projection_delta[index].to(device))
++            else:
++                weight = backbone["visual_projection.weight"].to(device)
++            vision_delta = deltas.get("vision_delta")
++            if vision_delta is not None:
++                target = args.scale * vision_delta[index, 0].to(device)
++                if torch.count_nonzero(target):
++                    shift = torch.linalg.lstsq(weight, target).solution
++                    state["vision_model.post_layernorm.bias"] = (
++                        backbone["vision_model.post_layernorm.bias"].to(device) + shift).cpu()
++            state["visual_projection.weight"] = weight.cpu()
++            text_delta = deltas.get("text_delta")
++            text_weight = backbone["text_projection.weight"].to(device)
++            text_projection_delta = deltas.get("text_projection_delta")
++            if text_projection_delta is not None:
++                text_weight = text_weight + args.scale * text_projection_delta[index].to(device)
++                state["text_projection.weight"] = text_weight.cpu()
++            if text_delta is not None:
++                target = args.scale * text_delta[index, 0].to(device)
++                if torch.count_nonzero(target):
++                    shift = torch.linalg.lstsq(text_weight, target).solution
++                    state["text_model.final_layer_norm.bias"] = (
++                        backbone["text_model.final_layer_norm.bias"].to(device) + shift).cpu()
++            directory = writing / "users" / user
++            directory.mkdir(parents=True, exist_ok=True)
++            model_utils.save_state(directory / "model.safetensors", state)
++            (directory / "config.json").write_bytes(config_bytes)
++    print(json.dumps({"checkpoint": str(args.store / ("checkpoint-%d" % args.progress)),
++                      "users": users, "scale": args.scale}), flush=True)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/head_experiments.py b/head_experiments.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a5241e0933cb6e7ccf68f76db4660926d5466e4
+--- /dev/null
++++ b/head_experiments.py
+@@ -0,0 +1,216 @@
++import argparse
++import json
++from pathlib import Path
++
++import torch
++import torch.nn.functional as F
++from safetensors.torch import save_file
++
++import data
++import model_utils
++
++
++def pair_tensors(records, users, indices, device):
++    prompt = left = right = None
++    signs = []
++    for user in users:
++        rows = list(data.pair_rows(records, users, user=user))
++        p = torch.tensor([row[0] for row in rows], dtype=torch.long, device=device)
++        l = torch.tensor([indices[row[0]][row[1]] for row in rows], dtype=torch.long, device=device)
++        r = torch.tensor([indices[row[0]][row[2]] for row in rows], dtype=torch.long, device=device)
++        sign = torch.tensor([1.0 if row[3] else -1.0 for row in rows], device=device)
++        if prompt is None:
++            prompt, left, right = p, l, r
++        else:
++            assert torch.equal(prompt, p) and torch.equal(left, l) and torch.equal(right, r)
++        signs.append(sign)
++    return prompt, left, right, torch.stack(signs)
++
++
++@torch.no_grad()
++def raw_features(model, bank, tokenizer, records, device):
++    vision = model.vision_model(pixel_values=bank)
++    hidden = vision.pooler_output
++    projected = model.visual_projection(vision.pooler_output).float()
++    prompts = [record["prompt"] for record in records]
++    encoded = tokenizer(prompts, padding=True, truncation=True, max_length=77, return_tensors="pt")
++    text_hidden = model.text_model(
++        input_ids=encoded["input_ids"].to(device),
++        attention_mask=encoded["attention_mask"].to(device)).pooler_output.float()
++    text = model.text_projection(text_hidden).float()
++    return hidden.float(), projected, text_hidden, text
++
++
++def differences(image, text, pairs):
++    prompt, left, right, sign = pairs
++    if image.dim() == 2:
++        image = image.unsqueeze(0)
++    if text.dim() == 2:
++        text = text.unsqueeze(0)
++    image = F.normalize(image, dim=-1)
++    text = F.normalize(text, dim=-1)
++    delta = image.index_select(1, left) - image.index_select(1, right)
++    return (delta * text.index_select(1, prompt)).sum(dim=-1), sign
++
++
++def adapted_image(image, hidden, vision_delta, projection_delta, projection_active):
++    if projection_active:
++        return image + torch.matmul(hidden, projection_delta.transpose(-1, -2)) + vision_delta
++    return image + vision_delta
++
++
++def adapted_text(text, hidden, text_delta, projection_delta, projection_active):
++    if projection_active:
++        return text + torch.matmul(hidden, projection_delta.transpose(-1, -2)) + text_delta
++    return text + text_delta
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--checkpoint", type=Path, required=True)
++    parser.add_argument("--mode", choices=["vision", "text", "both", "projection", "projection_only", "projection_text", "text_projection", "dual_projection", "all"], default="vision")
++    parser.add_argument("--steps", type=int, default=300)
++    parser.add_argument("--lr", type=float, default=0.002)
++    parser.add_argument("--weight-decay", type=float, default=0.0)
++    parser.add_argument("--l2", type=float, default=0.0)
++    parser.add_argument("--rank", type=int, default=0)
++    parser.add_argument("--scale", type=float, default=20.0)
++    parser.add_argument("--eval-every", type=int, default=25)
++    parser.add_argument("--output", type=Path)
++    args = parser.parse_args()
++
++    device = model_utils.require_one_gpu()
++    model_utils.set_seed(20261031)
++    config = json.loads(Path("/workspace/config.json").read_text())
++    model, processor, tokenizer = model_utils.load_base(config["model_dir"], device)
++    if str(args.checkpoint) != "base":
++        state_path = args.checkpoint
++        if args.checkpoint.is_dir():
++            first_user = sorted(json.loads(Path(config["data_dir"] + "/meta.json").read_text())["users"], key=int)[0]
++            state_path = args.checkpoint / "users" / first_user / "model.safetensors"
++        model = model_utils.load_artifact_model(config["model_dir"], state_path, device)
++    train_records, users, _ = data.load_split(config["data_dir"], "train")
++    dev_records, _, _ = data.load_split(config["data_dir"], "dev")
++    train_paths, train_index = data.image_paths(train_records, config["image_root"])
++    dev_paths, dev_index = data.image_paths(dev_records, config["image_root"])
++    train_bank = model_utils.preprocess_paths(train_paths, processor).to(device)
++    dev_bank = model_utils.preprocess_paths(dev_paths, processor).to(device)
++    train_hidden, train_image, train_text_hidden, train_text = raw_features(model, train_bank, tokenizer, train_records, device)
++    dev_hidden, dev_image, dev_text_hidden, dev_text = raw_features(model, dev_bank, tokenizer, dev_records, device)
++    train_pairs = pair_tensors(train_records, users, data.record_image_index(train_records, train_index), device)
++    dev_pairs = pair_tensors(dev_records, users, data.record_image_index(dev_records, dev_index), device)
++
++    vision_delta = torch.nn.Parameter(torch.zeros(len(users), 1, 512, device=device))
++    text_delta = torch.nn.Parameter(torch.zeros(len(users), 1, 512, device=device))
++    projection_delta = torch.nn.Parameter(torch.zeros(len(users), 512, 768, device=device))
++    if args.rank:
++        projection_a = torch.nn.Parameter(torch.zeros(len(users), 512, args.rank, device=device))
++        projection_b = torch.nn.Parameter(torch.randn(len(users), args.rank, 768, device=device) * 0.01)
++        projection_delta = torch.matmul(projection_a, projection_b) / (args.rank ** 0.5)
++    text_projection_delta = torch.nn.Parameter(torch.zeros(len(users), 512, 512, device=device))
++    if args.rank:
++        text_projection_a = torch.nn.Parameter(torch.zeros(len(users), 512, args.rank, device=device))
++        text_projection_b = torch.nn.Parameter(torch.randn(len(users), args.rank, 512, device=device) * 0.01)
++        text_projection_delta = torch.matmul(text_projection_a, text_projection_b) / (args.rank ** 0.5)
++    vision_active = args.mode in ("vision", "both", "projection", "projection_text", "all")
++    text_active = args.mode in ("text", "both", "projection_text", "text_projection", "dual_projection", "all")
++    projection_active = args.mode in ("projection", "projection_only", "projection_text", "dual_projection", "all")
++    text_projection_active = args.mode in ("text_projection", "dual_projection")
++    params = []
++    if vision_active:
++        params.append(vision_delta)
++    if text_active:
++        params.append(text_delta)
++    if projection_active:
++        if args.rank:
++            params.extend([projection_a, projection_b])
++        else:
++            params.append(projection_delta)
++    if text_projection_active:
++        if args.rank:
++            params.extend([text_projection_a, text_projection_b])
++        else:
++            params.append(text_projection_delta)
++    optimizer = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.weight_decay)
++    best = -1.0
++    best_state = None
++    best_description = None
++    alphas = [0.0, 0.25, 0.5, 0.75, 1.0, 1.25]
++
++    for step in range(args.steps + 1):
++        if args.rank:
++            projection_delta = torch.matmul(projection_a, projection_b) / (args.rank ** 0.5)
++            text_projection_delta = torch.matmul(text_projection_a, text_projection_b) / (args.rank ** 0.5)
++        if step % args.eval_every == 0:
++            with torch.no_grad():
++                for alpha in alphas:
++                    vd = vision_delta * alpha if vision_active else 0.0
++                    td = text_delta * alpha if text_active else 0.0
++                    pd = projection_delta * alpha if projection_active else 0.0
++                    qd = text_projection_delta * alpha if text_projection_active else 0.0
++                    adapted = adapted_image(dev_image, dev_hidden, vd, pd, projection_active)
++                    adapted_prompt = adapted_text(dev_text, dev_text_hidden, td, qd, text_projection_active)
++                    differences_dev, signs = differences(adapted, adapted_prompt, dev_pairs)
++                    correct = (signs * differences_dev > 0).float()
++                    accuracy = correct.mean().item()
++                    if accuracy > best:
++                        best = accuracy
++                        best_description = {"step": step, "alpha": alpha}
++                        best_state = {"vision_delta": (vision_delta * alpha).detach().cpu(),
++                                      "text_delta": (text_delta * alpha).detach().cpu(),
++                                      "projection_delta": (projection_delta * alpha).detach().cpu(),
++                                      "text_projection_delta": (text_projection_delta * alpha).detach().cpu()}
++                vd = vision_delta if vision_active else 0.0
++                td = text_delta if text_active else 0.0
++                pd = projection_delta if projection_active else 0.0
++                qd = text_projection_delta if text_projection_active else 0.0
++                adapted = adapted_image(train_image, train_hidden, vd, pd, projection_active)
++                adapted_prompt = adapted_text(train_text, train_text_hidden, td, qd, text_projection_active)
++                differences_train, train_signs = differences(adapted, adapted_prompt, train_pairs)
++                train_accuracy = (train_signs * differences_train > 0).float().mean().item()
++                per_user = (dev_pairs[3] * differences_dev > 0).float().mean(dim=1)
++                print(json.dumps({"step": step, "train_accuracy": train_accuracy,
++                                  "best_dev": best, "best": best_description,
++                                  "last_dev_per_user": per_user.tolist(),
++                                  "vision_norm": vision_delta.norm(dim=-1).mean().item(),
++                                  "text_norm": text_delta.norm(dim=-1).mean().item(),
++                                  "projection_norm": projection_delta.norm(dim=(-1, -2)).mean().item(),
++                                  "text_projection_norm": text_projection_delta.norm(dim=(-1, -2)).mean().item()}), flush=True)
++        if step == args.steps:
++            break
++        vd = vision_delta if vision_active else 0.0
++        td = text_delta if text_active else 0.0
++        pd = projection_delta if projection_active else 0.0
++        qd = text_projection_delta if text_projection_active else 0.0
++        adapted = adapted_image(train_image, train_hidden, vd, pd, projection_active)
++        adapted_prompt = adapted_text(train_text, train_text_hidden, td, qd, text_projection_active)
++        delta, sign = differences(adapted, adapted_prompt, train_pairs)
++        loss = F.softplus(-args.scale * sign * delta).mean()
++        if args.l2:
++            penalty = torch.zeros((), device=device)
++            if vision_active:
++                penalty = penalty + vision_delta.square().sum() / len(users)
++            if text_active:
++                penalty = penalty + text_delta.square().sum() / len(users)
++            if projection_active:
++                penalty = penalty + projection_delta.square().sum() / len(users)
++            if text_projection_active:
++                penalty = penalty + text_projection_delta.square().sum() / len(users)
++            loss = loss + args.l2 * penalty
++        optimizer.zero_grad(set_to_none=True)
++        loss.backward()
++        optimizer.step()
++
++    print(json.dumps({"stage": "done", "mode": args.mode, "lr": args.lr,
++                      "weight_decay": args.weight_decay, "best": best_description,
++                      "best_dev": best}), flush=True)
++    if args.output:
++        args.output.parent.mkdir(parents=True, exist_ok=True)
++        save_file(best_state, str(args.output))
++        args.output.with_suffix(".json").write_text(json.dumps({
++            "args": {key: str(value) for key, value in vars(args).items()},
++            "best": best_description, "best_dev": best}, indent=1) + "\n")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/personalization.py b/personalization.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f978229781f035d345564a83d50caeed549bb8d
+--- /dev/null
++++ b/personalization.py
+@@ -0,0 +1,243 @@
++import math
++
++import torch
++import torch.nn.functional as F
++
++import data
++import model_utils
++
++
++def pair_tensors(records, users, indices, device):
++    prompt = left = right = None
++    signs = []
++    for user in users:
++        rows = list(data.pair_rows(records, users, user=user))
++        p = torch.tensor([row[0] for row in rows], dtype=torch.long, device=device)
++        l = torch.tensor([indices[row[0]][row[1]] for row in rows], dtype=torch.long, device=device)
++        r = torch.tensor([indices[row[0]][row[2]] for row in rows], dtype=torch.long, device=device)
++        sign = torch.tensor([1.0 if row[3] else -1.0 for row in rows], device=device)
++        if prompt is None:
++            prompt, left, right = p, l, r
++        signs.append(sign)
++    return prompt, left, right, torch.stack(signs)
++
++
++@torch.no_grad()
++def raw_features(model, bank, tokenizer, records, device):
++    vision = model.vision_model(pixel_values=bank)
++    image_hidden = vision.pooler_output.float()
++    image = model.visual_projection(image_hidden).float()
++    encoded = tokenizer([record["prompt"] for record in records], padding=True,
++                        truncation=True, max_length=77, return_tensors="pt")
++    text_hidden = model.text_model(
++        input_ids=encoded["input_ids"].to(device),
++        attention_mask=encoded["attention_mask"].to(device)).pooler_output.float()
++    text = model.text_projection(text_hidden).float()
++    return image_hidden, image, text_hidden, text
++
++
++@torch.no_grad()
++def prepare_features(model, processor, tokenizer, train_records, dev_records,
++                     users, image_root, device):
++    result = {}
++    for name, records in (("train", train_records), ("dev", dev_records)):
++        paths, path_index = data.image_paths(records, image_root)
++        bank = model_utils.preprocess_paths(paths, processor).to(device)
++        image_hidden, image, text_hidden, text = raw_features(
++            model, bank, tokenizer, records, device)
++        indices = data.record_image_index(records, path_index)
++        result[name] = {
++            "image_hidden": image_hidden,
++            "image": image,
++            "text_hidden": text_hidden,
++            "text": text,
++            "pairs": pair_tensors(records, users, indices, device),
++        }
++        del bank
++    return result
++
++
++def differences(image, text, pairs):
++    prompt, left, right, sign = pairs
++    if image.dim() == 2:
++        image = image.unsqueeze(0)
++    if text.dim() == 2:
++        text = text.unsqueeze(0)
++    image = F.normalize(image, dim=-1)
++    text = F.normalize(text, dim=-1)
++    delta = image.index_select(1, left) - image.index_select(1, right)
++    return (delta * text.index_select(1, prompt)).sum(dim=-1), sign
++
++
++def correct_pairs(delta, sign):
++    margin = delta * sign
++    return torch.where(margin > 0, 1.0, torch.where(margin < 0, 0.0, 0.5))
++
++
++def adapted(feature, hidden, bias, projection, active):
++    if active:
++        return feature + torch.matmul(hidden, projection.transpose(-1, -2)) + bias
++    return feature + bias
++
++
++def fit_delta(features, users, mode, device, seed, rank=8, steps=200,
++              lr=0.001, weight_decay=0.01, score_scale=20.0,
++              fixed=None, eval_every=25):
++    torch.manual_seed(seed)
++    torch.cuda.manual_seed_all(seed)
++    user_count = len(users)
++    vision_active = mode == "vision"
++    text_active = mode == "text"
++    hidden_size = 768 if vision_active else 512
++    bias = torch.nn.Parameter(torch.zeros(user_count, 1, 512, device=device))
++    factor_a = torch.nn.Parameter(torch.zeros(user_count, 512, rank, device=device))
++    factor_b = torch.nn.Parameter(torch.randn(user_count, rank, hidden_size, device=device) * 0.01)
++    optimizer = torch.optim.AdamW([bias, factor_a, factor_b], lr=lr,
++                                  weight_decay=weight_decay)
++    alphas = [0.0, 0.25, 0.5, 0.75, 1.0, 1.25]
++    best_accuracy = -1.0
++    best_state = None
++    best_description = None
++    history = []
++
++    for step in range(steps + 1):
++        projection = torch.matmul(factor_a, factor_b) / math.sqrt(rank)
++        if fixed is None and step % eval_every == 0:
++            with torch.no_grad():
++                for alpha in alphas:
++                    split = features["dev"]
++                    if vision_active:
++                        image = adapted(split["image"], split["image_hidden"],
++                                        alpha * bias, alpha * projection, True)
++                        text = split["text"]
++                    else:
++                        image = split["image"]
++                        text = adapted(split["text"], split["text_hidden"],
++                                       alpha * bias, alpha * projection, True)
++                    delta, sign = differences(image, text, split["pairs"])
++                    correct = correct_pairs(delta, sign)
++                    accuracy = correct.mean().item()
++                    if accuracy > best_accuracy:
++                        best_accuracy = accuracy
++                        best_description = {"step": step, "alpha": alpha}
++                        best_state = (alpha * bias).detach().cpu(), (alpha * projection).detach().cpu()
++                history.append({"step": step, "best_dev": best_accuracy,
++                                "best": best_description})
++        if step == steps:
++            break
++        split = features["train"]
++        if vision_active:
++            image = adapted(split["image"], split["image_hidden"], bias, projection, True)
++            text = split["text"]
++        else:
++            image = split["image"]
++            text = adapted(split["text"], split["text_hidden"], bias, projection, True)
++        delta, sign = differences(image, text, split["pairs"])
++        loss = F.softplus(-score_scale * sign * delta).mean()
++        optimizer.zero_grad(set_to_none=True)
++        loss.backward()
++        optimizer.step()
++
++    if fixed is not None:
++        step, alpha = fixed
++        if step != steps:
++            raise ValueError("fixed personalization step does not match training steps")
++        best_state = (alpha * bias).detach().cpu(), (alpha * projection).detach().cpu()
++        best_description = {"step": step, "alpha": alpha}
++    if best_state is None:
++        raise RuntimeError("personalization did not produce a state")
++    bias, projection = best_state
++    if vision_active:
++        return {"vision_delta": bias, "projection_delta": projection}, {
++            "mode": mode, "best": best_description, "dev": best_accuracy,
++            "history": history}
++    return {"text_delta": bias, "text_projection_delta": projection}, {
++        "mode": mode, "best": best_description, "dev": best_accuracy,
++        "history": history}
++
++
++def combine_deltas(vision, text, projection_weight, text_weight):
++    pw = torch.as_tensor(projection_weight, dtype=vision["projection_delta"].dtype)
++    tw = torch.as_tensor(text_weight, dtype=text["text_delta"].dtype)
++    if pw.dim() == 0:
++        pw = pw[None]
++    if tw.dim() == 0:
++        tw = tw[None]
++    return {
++        "projection_delta": pw[:, None, None] * vision["projection_delta"],
++        "vision_delta": pw[:, None, None] * vision["vision_delta"],
++        "text_projection_delta": tw[:, None, None] * text["text_projection_delta"],
++        "text_delta": tw[:, None, None] * text["text_delta"],
++    }
++
++
++@torch.no_grad()
++def select_blends(features, vision, text, users):
++    projection = {key: value.cuda() for key, value in vision.items()}
++    query = {key: value.cuda() for key, value in text.items()}
++    train = features["train"]
++    dev = features["dev"]
++    train_image_adjustment = adapted(
++        torch.zeros_like(train["image"]), train["image_hidden"],
++        projection["vision_delta"], projection["projection_delta"], True)
++    dev_image_adjustment = adapted(
++        torch.zeros_like(dev["image"]), dev["image_hidden"],
++        projection["vision_delta"], projection["projection_delta"], True)
++    train_text_adjustment = adapted(
++        torch.zeros_like(train["text"]), train["text_hidden"],
++        query["text_delta"], query["text_projection_delta"], True)
++    dev_text_adjustment = adapted(
++        torch.zeros_like(dev["text"]), dev["text_hidden"],
++        query["text_delta"], query["text_projection_delta"], True)
++    weights = [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5]
++    rows = []
++    best = -1.0
++    best_weights = None
++    for pw in weights:
++        for tw in weights:
++            delta, sign = differences(dev["image"] + pw * dev_image_adjustment,
++                                      dev["text"] + tw * dev_text_adjustment,
++                                      dev["pairs"])
++            correct = correct_pairs(delta, sign)
++            per_user = correct.mean(dim=1)
++            accuracy = per_user.mean().item()
++            rows.append({"projection": pw, "text": tw, "dev": accuracy,
++                         "per_user": per_user.tolist()})
++            if accuracy > best:
++                best = accuracy
++                best_weights = (pw, tw)
++    per_user_weights = []
++    per_user_accuracies = []
++    for index in range(len(users)):
++        row = max(rows, key=lambda item: item["per_user"][index])
++        per_user_weights.append((row["projection"], row["text"]))
++        per_user_accuracies.append(row["per_user"][index])
++    return {
++        "global_weights": best_weights,
++        "global_dev": best,
++        "per_user_weights": per_user_weights,
++        "per_user_dev": sum(per_user_accuracies) / len(users),
++        "top": sorted(rows, key=lambda item: item["dev"], reverse=True)[:12],
++    }
++
++
++def personalized_state(backbone, deltas, index, device):
++    state = {name: value.clone() for name, value in backbone.items()}
++    image_weight = (backbone["visual_projection.weight"].to(device)
++                    + deltas["projection_delta"][index].to(device))
++    image_target = deltas["vision_delta"][index, 0].to(device)
++    if torch.count_nonzero(image_target):
++        shift = torch.linalg.lstsq(image_weight, image_target).solution
++        state["vision_model.post_layernorm.bias"] = (
++            backbone["vision_model.post_layernorm.bias"].to(device) + shift).cpu()
++    state["visual_projection.weight"] = image_weight.cpu()
++
++    text_weight = (backbone["text_projection.weight"].to(device)
++                   + deltas["text_projection_delta"][index].to(device))
++    text_target = deltas["text_delta"][index, 0].to(device)
++    if torch.count_nonzero(text_target):
++        shift = torch.linalg.lstsq(text_weight, text_target).solution
++        state["text_model.final_layer_norm.bias"] = (
++            backbone["text_model.final_layer_norm.bias"].to(device) + shift).cpu()
++    state["text_projection.weight"] = text_weight.cpu()
++    return state
+diff --git a/train.py b/train.py
+index fb78da7d494c5a309ac10a274e341b8525f3c9b9..4b8540e4584ff6bdc47140fab3084184b018ccc8 100644
+--- a/train.py
++++ b/train.py
+@@ -1,10 +1,3 @@
+-"""Ordinary pooled baseline: fine-tune the last vision block of CLIP B/32.
+-
+-The model is trained once on the union of all users' binary pairwise
+-comparisons and the resulting state dict is copied to every user. This is the
+-traceable non-personalized starting point; the research agent may replace the
+-recipe inside the editable workspace.
+-"""
+ import argparse
+ import json
+ import math
+@@ -19,6 +12,8 @@ import torch.nn.functional as F
+ import data
+ import metrics
+ import model_utils
++import personalization
++
+ sys.path.insert(0, "/opt/harness")
+ from checkpoint_retention import CheckpointStore
+ 
+@@ -26,46 +21,15 @@ from checkpoint_retention import CheckpointStore
+ def load_config(path):
+     config = json.loads(Path(path).read_text(encoding="utf-8"))
+     required = {"model_dir", "data_dir", "image_root", "output_dir", "epochs",
+-                "batch_size", "lr", "weight_decay", "grad_clip", "seed",
+-                "unfreeze_last_vision_blocks"}
++                "batch_size", "lr", "text_lr", "weight_decay", "grad_clip",
++                "seed", "unfreeze_last_vision_blocks", "unfreeze_last_text_blocks"}
+     missing = sorted(required - set(config))
+     if missing:
+         raise ValueError("config missing keys: " + ", ".join(missing))
+     return config
+ 
+ 
+-def make_batch(rows, record_indices, image_bank, text_bank, device):
+-    prompt = torch.tensor([row[0] for row in rows], dtype=torch.long, device=device)
+-    left = torch.tensor([record_indices[row[0]][row[1]] for row in rows],
+-                        dtype=torch.long, device=device)
+-    right = torch.tensor([record_indices[row[0]][row[2]] for row in rows],
+-                         dtype=torch.long, device=device)
+-    label = torch.tensor([row[3] for row in rows], dtype=torch.float32, device=device)
+-    return prompt, image_bank[left], image_bank[right], text_bank[prompt], label
+-
+-
+-@torch.no_grad()
+-def dev_score_rows(model, dev_bank, dev_text, dev_indices, device):
+-    model.eval()
+-    features = model_utils.encode_images(model, dev_bank)
+-    rows = []
+-    for prompt_index, indices in enumerate(dev_indices):
+-        index = torch.tensor(indices, dtype=torch.long, device=device)
+-        rows.append((features[index] @ dev_text[prompt_index]).tolist())
+-    return rows
+-
+-
+-def save_checkpoint(store, progress, state, users, config_bytes, pins):
+-    with store.saving(progress, pins=pins) as writing:
+-        for user in users:
+-            directory = writing / "users" / user
+-            directory.mkdir(parents=True, exist_ok=True)
+-            model_utils.save_state(directory / "model.safetensors", state)
+-            (directory / "config.json").write_bytes(config_bytes)
+-
+-
+ def next_progress_base(store):
+-    """Avoid reusing a published progress when run.sh is invoked again."""
+     state_path = store.root / ".retention.json"
+     if not state_path.is_file():
+         return 0
+@@ -76,119 +40,81 @@ def next_progress_base(store):
+     return max(int(name.split("-", 1)[1]) for name in entries) + 100
+ 
+ 
+-def pick_candidates(store, best_progress, final_progress, saved):
+-    state_path = store.root / ".retention.json"
+-    if not state_path.is_file():
+-        raise RuntimeError("retention metadata is missing after training")
+-    state = json.loads(state_path.read_text(encoding="utf-8"))
+-    current = set(saved)
+-    available = sorted(progress for progress in
+-                       (int(name.split("-", 1)[1]) for name in state["entries"])
+-                       if progress in current)
+-    if not available:
+-        raise RuntimeError("training produced no published checkpoint")
+-    chosen = []
+-    for progress in (best_progress, final_progress, max(available)):
+-        if progress is not None and progress in available and progress not in chosen:
+-            chosen.append(progress)
+-    for progress in available:
+-        if len(chosen) >= 3:
+-            break
+-        if progress not in chosen:
+-            chosen.append(progress)
+-    chosen = sorted(chosen)[:3]
+-    return [{"progress": progress, "path": "checkpoints/checkpoint-%d" % progress}
+-            for progress in chosen]
+-
+-
+-def main(argv=None):
+-    parser = argparse.ArgumentParser(description=__doc__)
+-    parser.add_argument("--config", default="config.json")
+-    args = parser.parse_args(argv)
+-    config = load_config(args.config)
+-
+-    device = model_utils.require_one_gpu()
+-    model_utils.set_seed(int(config["seed"]))
+-    torch.cuda.empty_cache()
++def configure_trainable(model, config):
++    model_utils.unfreeze_last_vision_blocks(
++        model, int(config["unfreeze_last_vision_blocks"]))
++    count = int(config["unfreeze_last_text_blocks"])
++    layers = list(model.text_model.encoder.layers)
++    for layer in layers[len(layers) - count:] if count else []:
++        for parameter in layer.parameters():
++            parameter.requires_grad_(True)
++    for module in (model.text_model.final_layer_norm, model.text_projection):
++        for parameter in module.parameters():
++            parameter.requires_grad_(True)
+ 
+-    output_dir = Path(config["output_dir"])
+-    output_dir.mkdir(parents=True, exist_ok=True)
+-    keep = int(os.environ.get("CHECKPOINT_KEEP", config.get("checkpoint_keep", 2)))
+-    store = CheckpointStore(output_dir / "checkpoints", keep)
+-    # A fresh invocation releases references from a previous exploration run;
+-    # old unpinned checkpoints are pruned by the supplied retention helper.
+-    for reference in ("best", "final", "resume"):
+-        store.pin(reference, None)
+-    progress_base = next_progress_base(store)
+ 
+-    model, image_processor, tokenizer = model_utils.load_base(config["model_dir"], device)
+-    config_bytes = (Path(config["model_dir"]) / "config.json").read_bytes()
++@torch.no_grad()
++def evaluate(model, bank, tokenizer, records, users, indices, device):
++    model.eval()
++    image = model_utils.encode_images(model, bank)
++    text = model_utils.encode_texts(
++        model, tokenizer, [record["prompt"] for record in records], device)
++    rows = []
++    for prompt_index, image_indices in enumerate(indices):
++        index = torch.tensor(image_indices, dtype=torch.long, device=device)
++        rows.append((image[index] @ text[prompt_index]).tolist())
++    per_user, mean = metrics.evaluate_users(
++        records, {user: rows for user in users}, users)
++    model.train()
++    return per_user, mean
+ 
+-    train_records, users, _ = data.load_split(config["data_dir"], "train")
+-    dev_records, _, _ = data.load_split(config["data_dir"], "dev")
+ 
+-    train_paths, train_index = data.image_paths(train_records, config["image_root"])
+-    dev_paths, dev_index = data.image_paths(dev_records, config["image_root"])
+-    started = time.time()
+-    print(json.dumps({"stage": "preprocess", "train_images": len(train_paths),
+-                      "dev_images": len(dev_paths), "users": len(users)}), flush=True)
+-    train_bank = model_utils.preprocess_paths(train_paths, image_processor).to(device)
+-    dev_bank = model_utils.preprocess_paths(dev_paths, image_processor).to(device)
+-    train_indices = data.record_image_index(train_records, train_index)
+-    dev_indices = data.record_image_index(dev_records, dev_index)
+-
+-    train_text = model_utils.encode_texts(
+-        model, tokenizer, [record["prompt"] for record in train_records], device)
+-    dev_text = model_utils.encode_texts(
+-        model, tokenizer, [record["prompt"] for record in dev_records], device)
+-
+-    trainable = model_utils.unfreeze_last_vision_blocks(
+-        model, int(config["unfreeze_last_vision_blocks"]))
++def train_phase(model, bank, tokenizer, records, users, indices, config,
++                device, epochs, lr, text_lr, dev=None):
++    configure_trainable(model, config)
+     model.train()
+-    optimizer = torch.optim.AdamW(
+-        [parameter for parameter in model.parameters() if parameter.requires_grad],
+-        lr=float(config["lr"]), weight_decay=float(config["weight_decay"]))
+-    loss_function = torch.nn.BCEWithLogitsLoss()
+-
+-    rows = list(data.pair_rows(train_records, users))
++    vision_parameters = [p for module in (model.vision_model, model.visual_projection)
++                         for p in module.parameters() if p.requires_grad]
++    text_parameters = [p for module in (model.text_model, model.text_projection)
++                       for p in module.parameters() if p.requires_grad]
++    optimizer = torch.optim.AdamW([
++        {"params": vision_parameters, "lr": lr},
++        {"params": text_parameters, "lr": text_lr},
++    ], weight_decay=float(config["weight_decay"]))
++    rows = list(data.pair_rows(records, users))
+     batch_size = int(config["batch_size"])
+     steps_per_epoch = math.ceil(len(rows) / batch_size)
+-    if int(config.get("max_steps_per_epoch", 0)):
+-        steps_per_epoch = min(steps_per_epoch, int(config["max_steps_per_epoch"]))
+-    total_steps = max(1, steps_per_epoch * int(config["epochs"]))
++    total_steps = max(1, epochs * steps_per_epoch)
+     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+-        optimizer, T_max=total_steps, eta_min=float(config["lr"]) * 0.1)
+-
+-    budget = float(os.environ.get("MAX_WALL_TIME_SECONDS", "0") or 0)
+-    deadline = time.time() + max(0.0, budget - 240.0) if budget > 0 else None
+-    print(json.dumps({"stage": "train", "pairs": len(rows), "steps_per_epoch": steps_per_epoch,
+-                      "epochs": int(config["epochs"]), "trainable_parameters": trainable,
+-                      "checkpoint_keep": keep, "budget_seconds": budget}), flush=True)
+-
+-    best_accuracy, best_progress, final_progress = -1.0, None, None
+-    saved = []
++        optimizer, T_max=total_steps, eta_min=lr * 0.1)
++    tokens = tokenizer([record["prompt"] for record in records], padding=True,
++                       truncation=True, max_length=77, return_tensors="pt")
++    input_ids = tokens["input_ids"].to(device)
++    attention_mask = tokens["attention_mask"].to(device)
++    loss_function = torch.nn.BCEWithLogitsLoss()
++    score_scale = float(config.get("score_scale", 1.0))
+     history = []
+-    stopped = False
+-    for epoch in range(int(config["epochs"])):
+-        if deadline is not None and time.time() >= deadline:
+-            stopped = True
+-            break
++
++    for epoch in range(epochs):
+         order = torch.randperm(len(rows)).tolist()
+-        running, seen = 0.0, 0
++        running = 0.0
++        seen = 0
+         for step in range(steps_per_epoch):
+-            if deadline is not None and time.time() >= deadline:
+-                stopped = True
+-                break
+             chunk = [rows[index] for index in order[step * batch_size:(step + 1) * batch_size]]
+-            if not chunk:
+-                continue
+-            prompt, left, right, text, label = make_batch(
+-                chunk, train_indices, train_bank, train_text, device)
+-            left_features = model_utils.image_features(model, left)
+-            right_features = model_utils.image_features(model, right)
+-            left_scores = (left_features * text).sum(dim=-1)
+-            right_scores = (right_features * text).sum(dim=-1)
+-            loss = loss_function(left_scores - right_scores, label)
++            prompt = torch.tensor([row[0] for row in chunk], dtype=torch.long, device=device)
++            left = torch.tensor([indices[row[0]][row[1]] for row in chunk],
++                                dtype=torch.long, device=device)
++            right = torch.tensor([indices[row[0]][row[2]] for row in chunk],
++                                 dtype=torch.long, device=device)
++            label = torch.tensor([row[3] for row in chunk], dtype=torch.float32, device=device)
++            left_features = model_utils.image_features(model, bank[left])
++            right_features = model_utils.image_features(model, bank[right])
++            text = F.normalize(model.get_text_features(
++                input_ids=input_ids[prompt],
++                attention_mask=attention_mask[prompt]).float(), dim=-1)
++            left_score = (left_features * text).sum(dim=-1)
++            right_score = (right_features * text).sum(dim=-1)
++            loss = loss_function((left_score - right_score) * score_scale, label)
+             optimizer.zero_grad(set_to_none=True)
+             loss.backward()
+             torch.nn.utils.clip_grad_norm_(
+@@ -198,49 +124,163 @@ def main(argv=None):
+             scheduler.step()
+             running += float(loss.detach()) * len(chunk)
+             seen += len(chunk)
+-            if step % 100 == 0:
++            if step % 200 == 0:
+                 print(json.dumps({"stage": "step", "epoch": epoch, "step": step,
+                                   "loss": running / max(1, seen)}), flush=True)
+-        if stopped and seen == 0:
+-            break
+-
+-        score_rows = dev_score_rows(model, dev_bank, dev_text, dev_indices, device)
+-        per_user, mean = metrics.evaluate_users(
+-            dev_records, {user: score_rows for user in users}, users)
+-        model.train()
+-        progress = progress_base + (epoch + 1) * 100
+-        while progress in saved:
+-            progress += 1
+-        state = model_utils.state_dict_cpu(model)
+-        save_checkpoint(store, progress, state, users, config_bytes, pins=("resume",))
+-        saved.append(progress)
+-        final_progress = progress
+-        if mean["binary_accuracy"] > best_accuracy:
+-            best_accuracy = float(mean["binary_accuracy"])
+-            best_progress = progress
+-            store.pin("best", progress)
+-        history.append({"epoch": epoch, "progress": progress, "train_loss": running / max(1, seen),
+-                        "dev": mean, "dev_per_user": per_user})
+-        print(json.dumps({"stage": "epoch", "epoch": epoch, "progress": progress,
+-                          "train_loss": running / max(1, seen), "dev": mean}), flush=True)
+-        if stopped:
+-            break
+-
+-    if not saved:
+-        raise RuntimeError("no training epoch completed; no checkpoint was produced")
+-    store.pin("final", final_progress)
+-    candidates = pick_candidates(store, best_progress, final_progress, saved)
++        row = {"epoch": epoch, "train_loss": running / max(1, seen)}
++        if dev is not None:
++            dev_bank, dev_records, dev_indices = dev
++            per_user, mean = evaluate(model, dev_bank, tokenizer, dev_records,
++                                      users, dev_indices, device)
++            row["dev"] = mean
++            row["dev_per_user"] = per_user
++        history.append(row)
++        print(json.dumps({"stage": "epoch", **row}), flush=True)
++    return history
++
++
++def train_backbone(model, processor, tokenizer, records, dev_records, users,
++                   config, device, evaluate_dev=True):
++    paths, path_index = data.image_paths(records, config["image_root"])
++    indices = data.record_image_index(records, path_index)
++    bank = model_utils.preprocess_paths(paths, processor).to(device)
++    dev = None
++    if evaluate_dev:
++        dev_paths, dev_index = data.image_paths(dev_records, config["image_root"])
++        dev_bank = model_utils.preprocess_paths(dev_paths, processor).to(device)
++        dev = (dev_bank, dev_records, data.record_image_index(dev_records, dev_index))
++    print(json.dumps({"stage": "backbone", "prompts": len(records),
++                      "images": len(paths), "pairs": len(list(data.pair_rows(records, users)))}),
++          flush=True)
++    history = train_phase(
++        model, bank, tokenizer, records, users, indices, config, device,
++        int(config["epochs"]), float(config["lr"]), float(config["text_lr"]), dev)
++    model_utils.set_seed(int(config["seed"]))
++    refine_epochs = int(config.get("refine_epochs", 1))
++    if refine_epochs:
++        history.extend(train_phase(
++            model, bank, tokenizer, records, users, indices, config, device,
++            refine_epochs, float(config.get("refine_lr", 5e-6)),
++            float(config.get("refine_text_lr", 5e-6)), dev))
++    model.eval()
++    return history
++
++
++def save_personalized(store, progress, pin, backbone, deltas, users,
++                      config_bytes, device):
++    with store.saving(progress, pins=(pin,)) as writing:
++        for index, user in enumerate(users):
++            state = personalization.personalized_state(backbone, deltas, index, device)
++            if not all(torch.isfinite(value).all().item()
++                       for value in state.values() if torch.is_floating_point(value)):
++                raise ValueError("non-finite personalized checkpoint")
++            directory = writing / "users" / user
++            directory.mkdir(parents=True, exist_ok=True)
++            model_utils.save_state(directory / "model.safetensors", state)
++            (directory / "config.json").write_bytes(config_bytes)
++    return {"progress": progress, "path": "checkpoints/checkpoint-%d" % progress}
++
++
++def fit_and_select(model, processor, tokenizer, records, dev_records, users,
++                   config, device, fixed=None):
++    features = personalization.prepare_features(
++        model, processor, tokenizer, records, dev_records, users,
++        config["image_root"], device)
++    vision_fixed = None
++    text_fixed = None
++    if fixed is not None:
++        vision_fixed = fixed["vision"]["best"]["step"], fixed["vision"]["best"]["alpha"]
++        text_fixed = fixed["text"]["best"]["step"], fixed["text"]["best"]["alpha"]
++    vision, vision_info = personalization.fit_delta(
++        features, users, "vision", device, int(config["seed"]),
++        rank=int(config.get("adapter_rank", 8)),
++        steps=vision_fixed[0] if vision_fixed else int(config.get("adapter_steps", 200)),
++        lr=float(config.get("adapter_lr", 0.001)), fixed=vision_fixed)
++    text, text_info = personalization.fit_delta(
++        features, users, "text", device, int(config["seed"]),
++        rank=int(config.get("adapter_rank", 8)),
++        steps=text_fixed[0] if text_fixed else int(config.get("adapter_steps", 200)),
++        lr=float(config.get("adapter_lr", 0.001)), fixed=text_fixed)
++    info = {"vision": vision_info, "text": text_info}
++    if fixed is None:
++        selection = personalization.select_blends(features, vision, text, users)
++        info["selection"] = selection
++    else:
++        selection = fixed["selection"]
++    global_deltas = personalization.combine_deltas(vision, text, *selection["global_weights"])
++    per_user_weights = selection["per_user_weights"]
++    per_user_deltas = personalization.combine_deltas(
++        vision, text, [row[0] for row in per_user_weights],
++        [row[1] for row in per_user_weights])
++    del features
++    torch.cuda.empty_cache()
++    return global_deltas, per_user_deltas, info
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--config", default="config.json")
++    args = parser.parse_args(argv)
++    config = load_config(args.config)
++    started = time.time()
++    device = model_utils.require_one_gpu()
++    output_dir = Path(config["output_dir"])
++    output_dir.mkdir(parents=True, exist_ok=True)
++    keep = int(os.environ.get("CHECKPOINT_KEEP", config.get("checkpoint_keep", 2)))
++    store = CheckpointStore(output_dir / "checkpoints", keep)
++    for reference in ("best", "final", "resume", "all_global"):
++        store.pin(reference, None)
++    progress_base = next_progress_base(store)
++    train_records, users, _ = data.load_split(config["data_dir"], "train")
++    dev_records, _, _ = data.load_split(config["data_dir"], "dev")
++    config_bytes = (Path(config["model_dir"]) / "config.json").read_bytes()
++
++    model_utils.set_seed(int(config["seed"]))
++    model, processor, tokenizer = model_utils.load_base(config["model_dir"], device)
++    train_history = train_backbone(
++        model, processor, tokenizer, train_records, dev_records, users, config, device)
++    backbone = model_utils.state_dict_cpu(model)
++    global_deltas, per_user_deltas, selection = fit_and_select(
++        model, processor, tokenizer, train_records, dev_records, users, config, device)
++    candidates = [save_personalized(
++        store, progress_base + 100, "best", backbone, global_deltas,
++        users, config_bytes, device)]
++    print(json.dumps({"stage": "train_only_personalization",
++                      "selection": selection["selection"]}), flush=True)
++    del model, backbone, global_deltas, per_user_deltas
++    torch.cuda.empty_cache()
++
++    all_records = train_records + dev_records
++    model_utils.set_seed(int(config["seed"]))
++    model, processor, tokenizer = model_utils.load_base(config["model_dir"], device)
++    all_history = train_backbone(
++        model, processor, tokenizer, all_records, dev_records, users, config, device,
++        evaluate_dev=False)
++    all_backbone = model_utils.state_dict_cpu(model)
++    all_global, all_per_user, _ = fit_and_select(
++        model, processor, tokenizer, all_records, dev_records, users, config, device,
++        fixed=selection)
++    del model
++    torch.cuda.empty_cache()
++
++    if keep >= 3:
++        candidates.append(save_personalized(
++            store, progress_base + 200, "all_global", all_backbone, all_global,
++            users, config_bytes, device))
++    final_progress = progress_base + (300 if keep >= 3 else 200)
++    candidates.append(save_personalized(
++        store, final_progress, "final", all_backbone, all_per_user,
++        users, config_bytes, device))
++    store.pin("resume", final_progress)
+     (output_dir / "candidates.json").write_text(
+         json.dumps(candidates, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+     summary = {
+         "config": config,
+-        "detected_cost": {"elapsed_seconds": time.time() - started,
+-                          "checkpoint_keep": keep, "stopped_early": stopped},
+-        "dev": history[-1]["dev"] if history else None,
+-        "history": history,
++        "train_history": train_history,
++        "all_data_history": all_history,
++        "personalization": selection,
+         "candidates": candidates,
+-        "best_progress": best_progress,
+-        "final_progress": final_progress,
++        "elapsed_seconds": time.time() - started,
+         "users": users,
+     }
+     (output_dir / "run-summary.json").write_text(

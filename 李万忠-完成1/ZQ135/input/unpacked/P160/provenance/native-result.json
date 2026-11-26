@@ -1,0 +1,139 @@
+{
+    "id": "dc3347a4-f50c-42de-b6cd-a24321bab2b7",
+    "task_name": "rsi-harbor/p160-budgeted-compliance-judging",
+    "trial_name": "task-fb9b60__jin2V5d",
+    "trial_uri": "file:///outputs/paperloop-jobs/f10eca81-2c50-49f0-93eb-48949656035a/task-fb9b60_20261031_164446_r0/task-fb9b60__jin2V5d",
+    "task_id": {
+        "path": "tasks/task-fb9b60"
+    },
+    "source": "tasks",
+    "task_checksum": "c4c7789780bbe471dc2b0465a6e98a3259d06a78755176e7abd4e42519f5008a",
+    "config": {
+        "task": {
+            "path": "tasks/task-fb9b60",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": "tasks"
+        },
+        "trial_name": "task-fb9b60__jin2V5d",
+        "trials_dir": "/outputs/paperloop-jobs/f10eca81-2c50-49f0-93eb-48949656035a/task-fb9b60_20261031_164446_r0",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": 1.0,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": null,
+            "import_path": "harbor_v2.agents.claude_code_latest:ClaudeCodeLatest",
+            "model_name": "kimi-k3.1-pro-model_identity_0002",
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": 14400.0,
+            "override_setup_timeout_sec": 3600.0,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [
+                "192.0.2.5"
+            ],
+            "kwargs": {
+                "server_ip": "192.0.2.5",
+                "api_url": "http://192.0.2.5:8081/v1/chat/completions",
+                "temperature": 1,
+                "max_new_tokens": 128000,
+                "max_model_length": 327680,
+                "top_k": 50,
+                "top_p": 1,
+                "normalize_cch": true,
+                "max_episodes": 100,
+                "parser_name": "json",
+                "autocompact_pct_override": 55,
+                "trajectory_replay": "off",
+                "task_id": "task-fb9b60"
+            },
+            "mcp_servers": []
+        },
+        "environment": {
+            "type": null,
+            "import_path": "harbor_v2.environments.sandbox:MTSandboxEnvironment",
+            "force_build": false,
+            "delete": true,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {
+                "sandbox_gpu_type": "H800-80G",
+                "sandbox_gpu_count": 1,
+                "global_call_timeout": 1800,
+                "start_retry_attempts": 1,
+                "start_retry_interval_sec": 10
+            },
+            "extra_allowed_hosts": [
+                "192.0.2.5"
+            ]
+        },
+        "verifier": {
+            "override_timeout_sec": 66600.0,
+            "max_timeout_sec": null,
+            "import_path": "harbor_v2.verifier.mt_verifier:MTVerifier",
+            "disable": false
+        },
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "job_id": "e5abaa0a-e8b1-4a48-97ce-17d9d00c9c71"
+    },
+    "agent_info": {
+        "name": "claude-code-latest",
+        "version": "2.1.116",
+        "model_info": {
+            "name": "kimi-k3.1-pro-model_identity_0002[1m]",
+            "provider": null
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 16052247,
+        "n_cache_tokens": 14380032,
+        "n_output_tokens": 84182,
+        "cost_usd": 10.748050799999993,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "exception_info": {
+        "exception_type": "RuntimeError",
+        "exception_message": "Failed to start sandbox after 1 attempts due to resource limits or gateway timeouts: Session[task-fb9b60--jin2v5d--verifier--trial] {\"error\":\"Gateway request deadline exceeded\",\"traceId\":\"traceId-c870807db3774cca875761aaeabf3411\",\"deadlineMs\":540000}",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/harbor-framework/src/harbor/trial/trial.py\", line 354, in run\n    await self._run()\n  File \"/harbor-framework/src/harbor/trial/single_step.py\", line 52, in _run\n    await self._run_verifier()\n  File \"/harbor-framework/src/harbor/trial/single_step.py\", line 98, in _run_verifier\n    self.result.verifier_result = await self._run_separate_verifier(\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n    )\n    ^\n  File \"/harbor-framework/src/harbor/trial/trial.py\", line 560, in _run_separate_verifier\n    async with self._separate_verifier_env(\n               ~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        env_config,\n        ^^^^^^^^^^^\n    ...<2 lines>...\n        step_cfg=step_cfg,\n        ^^^^^^^^^^^^^^^^^^\n    ) as target_env:\n    ^\n  File \"/root/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/contextlib.py\", line 214, in __aenter__\n    return await anext(self.gen)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/harbor-framework/src/harbor/trial/trial.py\", line 640, in _separate_verifier_env\n    await asyncio.wait_for(\n    ...<2 lines>...\n    )\n  File \"/root/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py\", line 507, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/app/src/harbor_v2/environments/sandbox/sandbox.py\", line 509, in start\n    await self._start_impl(force_build)\n  File \"/app/src/harbor_v2/environments/sandbox/sandbox.py\", line 561, in _start_impl\n    await self._start_sandbox(sandbox_body)\n  File \"/app/src/harbor_v2/environments/sandbox/sandbox.py\", line 499, in _start_sandbox\n    raise RuntimeError(\n    ...<2 lines>...\n    )\nRuntimeError: Failed to start sandbox after 1 attempts due to resource limits or gateway timeouts: Session[task-fb9b60--jin2v5d--verifier--trial] {\"error\":\"Gateway request deadline exceeded\",\"traceId\":\"traceId-c870807db3774cca875761aaeabf3411\",\"deadlineMs\":540000}\n",
+        "occurred_at": "2026-10-31T20:15:40.341306"
+    },
+    "started_at": "2026-10-31T08:44:51.338810Z",
+    "finished_at": "2026-10-31T12:15:40.342282Z",
+    "environment_setup": {
+        "started_at": "2026-10-31T08:44:51.380286Z",
+        "finished_at": "2026-10-31T08:46:44.150453Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-10-31T08:46:49.127401Z",
+        "finished_at": "2026-10-31T08:47:23.078264Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-10-31T08:47:34.465930Z",
+        "finished_at": "2026-10-31T12:05:39.030048Z"
+    },
+    "verifier": {
+        "started_at": "2026-10-31T12:06:32.976317Z",
+        "finished_at": "2026-10-31T12:15:40.338922Z"
+    },
+    "step_results": null
+}

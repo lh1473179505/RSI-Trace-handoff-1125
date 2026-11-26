@@ -1,0 +1,261 @@
+[
+  {
+    "files": [
+      {
+        "path": "model_index.json",
+        "sha256": "c7cc314014486aa2f7f17ab8f90197fe0412c818cdefb9e15601ae58752b5001",
+        "size_bytes": 541
+      },
+      {
+        "path": "scheduler/scheduler_config.json",
+        "sha256": "8335df29b53da12e9aeca35b1c2e60d88b23eae4cc5ad3d07efdcd7f003cc343",
+        "size_bytes": 313
+      },
+      {
+        "path": "unet/config.json",
+        "sha256": "d6749baad843798f21da6c2d3dd9d642e5ebb73455ade4763158f5c6d3e95b03",
+        "size_bytes": 743
+      },
+      {
+        "path": "unet/diffusion_pytorch_model.fp16.safetensors",
+        "sha256": "a35404d03ec8f977715a4d2a080ddf72e2144f2ee49bb1ee213258bc64f9cc87",
+        "size_bytes": 1719125304
+      },
+      {
+        "path": "vae/config.json",
+        "sha256": "0e5966d4d52c8077648754ffd2c14ab5e0b26a4bdfa6af1d207c27550fa6d2af",
+        "size_bytes": 551
+      },
+      {
+        "path": "vae/diffusion_pytorch_model.fp16.safetensors",
+        "sha256": "4fbcf0ebe55a0984f5a5e00d8c4521d52359af7229bb4d81890039d2aa16dd7c",
+        "size_bytes": 167335342
+      },
+      {
+        "path": "text_encoder/config.json",
+        "sha256": "aa210e6d6abd239a466af57a1dadb62d5ced63295064d295a549e08a6c4a2020",
+        "size_bytes": 592
+      },
+      {
+        "path": "text_encoder/model.fp16.safetensors",
+        "sha256": "77795e2023adcf39bc29a884661950380bd093cf0750a966d473d1718dc9ef4e",
+        "size_bytes": 246144864
+      },
+      {
+        "path": "tokenizer/vocab.json",
+        "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349",
+        "size_bytes": 1059962
+      },
+      {
+        "path": "tokenizer/merges.txt",
+        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+        "size_bytes": 524619
+      },
+      {
+        "path": "tokenizer/tokenizer_config.json",
+        "sha256": "00439066fcba73de57644cf41e4e3b9f2dbb09d7f3fc2005898ba52399045882",
+        "size_bytes": 806
+      },
+      {
+        "path": "tokenizer/special_tokens_map.json",
+        "sha256": "c4864a9376a8401918425bed71fc14fc0e81f9b59ec45c1cf96cccb2df508eac",
+        "size_bytes": 472
+      },
+      {
+        "path": "feature_extractor/preprocessor_config.json",
+        "sha256": "2a1da83b5e1032aaeef397552ddb408dca0d8cd1dc58f61bf6abf38d6f33a0a2",
+        "size_bytes": 342
+      }
+    ],
+    "identity_status": "sha256_observed_from_pinned_hf_lfs_metadata_and_verified_at_build_time",
+    "kind": "model",
+    "license": "CreativeML Open RAIL-M",
+    "materialization_status": "not_materialized",
+    "mount_path": "/assets/public/models/stable-diffusion-v1-4",
+    "name": "stable-diffusion-v1-4",
+    "provisioning": "Docker build stage runs provision_assets.py, which downloads each pinned fp16 file at the pinned HF revision, verifies its exact size and sha256, and fails the build on any mismatch or on a model-weight total above 20 decimal GB.",
+    "required": true,
+    "revision": "133a221b8aa7292a167afc5127cb63fb5005638b",
+    "size_bytes_total": 2134194451,
+    "source_url": "https://huggingface.co/CompVis/stable-diffusion-v1-4",
+    "split_identity": "not_applicable",
+    "status": "verified",
+    "visibility": [
+      "agent",
+      "reconstruct",
+      "score"
+    ],
+    "accessibility": {
+      "public": true,
+      "downloadable_at_pinned_source": true,
+      "verification_method": "Public at the pinned Hugging Face revision. During CPU authorship the Hugging Face API tree for revision 133a221b returned every listed file's size and, for large weights, the LFS sha256 oid; those matched files[] exactly. Small config/tokenizer files were fetched from the pinned revision and hashed. The large weight bytes were not downloaded or materialized; the Docker build downloads them at the pinned revision and verifies every size and sha256 before use.",
+      "bytes_materialized_during_authoring": false,
+      "build_time_verification": "size and sha256 of every file re-checked before use; byte totals enforced against 20 GB weights and 10 GB data limits"
+    }
+  },
+  {
+    "files": [
+      {
+        "path": "config.json",
+        "sha256": "50150597fccadc90f3198d1c2caf2c41d88a40908c38fb428ea56c249b501d85",
+        "size_bytes": 4725
+      },
+      {
+        "path": "preprocessor_config.json",
+        "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd",
+        "size_bytes": 316
+      },
+      {
+        "path": "model.safetensors",
+        "sha256": "036e6e2bd49697511f4f8b8cb5ee465f93025f7a69a145eadeb9a881ace9b18d",
+        "size_bytes": 3944552236
+      },
+      {
+        "path": "tokenizer.json",
+        "sha256": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842",
+        "size_bytes": 2224041
+      },
+      {
+        "path": "tokenizer_config.json",
+        "sha256": "e19f34ef773563fb695f96cfcae1e4c7b112ab6ad532f6962061df5242d924f0",
+        "size_bytes": 904
+      },
+      {
+        "path": "special_tokens_map.json",
+        "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf",
+        "size_bytes": 389
+      },
+      {
+        "path": "vocab.json",
+        "sha256": "5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363",
+        "size_bytes": 862328
+      },
+      {
+        "path": "merges.txt",
+        "sha256": "f1cd414c2d113a28b296afc0fd66ae854c0e0c34d5de373a2f5b7f62e0c02344",
+        "size_bytes": 524618
+      }
+    ],
+    "identity_status": "sha256_observed_from_pinned_hf_lfs_metadata_and_verified_at_build_time",
+    "kind": "model",
+    "license": "MIT",
+    "materialization_status": "not_materialized",
+    "mount_path": "/assets/public/models/clip-vit-h-14",
+    "name": "clip-vit-h-14-reward-and-evaluator",
+    "provisioning": "Docker build stage runs provision_assets.py, which downloads the pinned fp32 CLIP checkpoint and tokenizer files at the pinned HF revision, verifies every size and sha256, and fails the build on mismatch or budget overflow.",
+    "required": true,
+    "revision": "1c2b8495b28150b8a4922ee1c8edee224c284c0c",
+    "size_bytes_total": 3948169557,
+    "source_url": "https://huggingface.co/laion/CLIP-ViT-H-14-laion2B-s32B-b79K",
+    "split_identity": "not_applicable",
+    "status": "verified",
+    "visibility": [
+      "agent",
+      "reconstruct",
+      "score"
+    ],
+    "accessibility": {
+      "public": true,
+      "downloadable_at_pinned_source": true,
+      "verification_method": "Public at the pinned Hugging Face revision under MIT. During CPU authorship the Hugging Face API tree was used to cross-check the model.safetensors LFS sha256 oid and size plus every config/tokenizer file; small files were fetched and hashed. The 3.94 GB weight file was not downloaded or materialized; the Docker build downloads it at the pinned revision and verifies size and sha256.",
+      "bytes_materialized_during_authoring": false,
+      "build_time_verification": "size and sha256 of every file re-checked before use; byte totals enforced against 20 GB weights and 10 GB data limits"
+    }
+  },
+  {
+    "files": [
+      {
+        "path": "config/prompt/template1_train.json",
+        "sha256": "a1868d54763bc38a81f9b0b8f627b351defbf9a75333389b893652cbd5790cc8",
+        "size_bytes": 1321
+      },
+      {
+        "path": "config/prompt/template2_train.json",
+        "sha256": "597ad19a2ca451659a962706ce46ab1fa2b7e088e89444db63bc8fa64a706cd4",
+        "size_bytes": 827
+      },
+      {
+        "path": "config/prompt/template3_train.json",
+        "sha256": "9f2bc3748540d43a3105c48e3718ec2f60a8d8d9fc405bc48b76dc5963e6b99d",
+        "size_bytes": 1168
+      },
+      {
+        "path": "config/prompt/template1_test.json",
+        "sha256": "da4030917b4f4db01f98d8fe5389d42cfea044d81bd72377c822d4c1cfefe16e",
+        "size_bytes": 2640
+      },
+      {
+        "path": "config/prompt/template2_test.json",
+        "sha256": "cff73ad977c85d67df4254c94dc69960b91707ad930254ce68c3c52bb32538c1",
+        "size_bytes": 858
+      },
+      {
+        "path": "config/prompt/template3_test.json",
+        "sha256": "bcf6e4d7556bd214c931a3af65d5f4877fc2d7173e9087706b1159e83d97efbf",
+        "size_bytes": 921
+      },
+      {
+        "path": "derived/prompts/train.jsonl",
+        "sha256": "baefb45682d6ec9f040e0eec218d51bff76f5877607e397665217132f6e09963",
+        "size_bytes": 5685
+      },
+      {
+        "path": "derived/prompts/dev.jsonl",
+        "sha256": "e43ba1371315d564cc13c521d6ba46eb051ef3309b499216c9a9339be263e3d9",
+        "size_bytes": 5204
+      },
+      {
+        "path": "derived/heldout/final_stream.json",
+        "sha256": "755fbaf59fd39c3d523c6246a9ddec0a971f31a2c3c2581a7d9ca34fa3c98776",
+        "size_bytes": 24395
+      },
+      {
+        "path": "derived/prompts/public_split_identity.json",
+        "sha256": "c8e659ddb8dfe9a788ffcdc387bccf138e2d51cc88d1cac85482de1ea350bcdf",
+        "size_bytes": 178
+      },
+      {
+        "path": "derived/heldout/global_split_identity.json",
+        "sha256": "9a100bfd6748ff222338defded34411f56d596fbecf10a7de85ffbdeb7a86033",
+        "size_bytes": 154
+      }
+    ],
+    "identity_status": "source_files_sha256_observed_and_verified_at_build_time",
+    "kind": "dataset",
+    "license": "MIT",
+    "materialization_status": "not_materialized",
+    "mount_path": "/assets/public/prompts (train/dev); /tests/heldout (final, verifier only)",
+    "name": "compositional-prompt-lists-and-splits",
+    "provisioning": "Docker build stage downloads the six pinned prompt JSON files from the public repository at the pinned commit, verifies exact bytes, and derives train/dev rows deterministically with the public salt; the verifier build additionally derives the final row stream with a private salt and verifies the frozen global split identity. No GPU or model work is used for preparation.",
+    "required": true,
+    "revision": "e3a9129997dea082d42d046a475c6fd4b619682c",
+    "size_bytes_total": 43351,
+    "source_url": "https://github.com/hu-zijing/B2-DiffuRL",
+    "split_identity": {
+      "counts": {
+        "dev": 64,
+        "final": 256,
+        "train": 125
+      },
+      "dev_salt": "public-dev-v1-20261031",
+      "final_salt": "private to the verifier build context",
+      "final_stream_sha256": "755fbaf59fd39c3d523c6246a9ddec0a971f31a2c3c2581a7d9ca34fa3c98776",
+      "global_split_sha256": "dd9c75363a32a8e6925f7be8764e6bfd7778302bad0b1b0293661b7bf51342e2",
+      "public_split_sha256": "987a7d198d93a9b61b440ea7ddcaf44160d95b3fca6589223139ed574313ab60",
+      "tier_policy": "train=public source training prompts; dev=salted train-vocabulary rows disjoint from train; final=salted union-vocabulary rows excluding train and dev"
+    },
+    "status": "verified",
+    "visibility": [
+      "agent",
+      "reconstruct",
+      "score"
+    ],
+    "accessibility": {
+      "public": true,
+      "downloadable_at_pinned_source": true,
+      "verification_method": "Public GitHub raw files at the pinned commit (MIT). All six small prompt-list files were fetched during CPU authorship and matched the pinned sizes and sha256; the salt-derived train/dev/final streams were independently re-derived with the included prompt_splits.py and reproduced the pinned hashes. No large data is downloaded or materialized.",
+      "bytes_materialized_during_authoring": false,
+      "build_time_verification": "size and sha256 of every file re-checked before use; byte totals enforced against 20 GB weights and 10 GB data limits"
+    }
+  }
+]

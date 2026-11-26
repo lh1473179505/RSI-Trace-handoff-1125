@@ -1,0 +1,447 @@
+diff --git a/average_states.py b/average_states.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d8c49b30a9462702d14b11dcb079e2360a4e390
+--- /dev/null
++++ b/average_states.py
+@@ -0,0 +1,50 @@
++"""Average eligible weights from sparse checkpoints, then restore exact sparsity."""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++from pathlib import Path
++
++import torch
++
++import common
++from train_sparse import load_state, update_manifest
++
++sys.path.insert(0, "/opt/harness")
++from checkpoint_retention import CheckpointStore  # noqa: E402
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--input", type=Path, action="append", required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--dense-dir", type=Path, default=common.DENSE_DIR)
++    parser.add_argument("--ratio", type=float, default=0.70)
++    parser.add_argument("--progress", type=int, default=100)
++    parser.add_argument("--keep", type=int, default=2)
++    args = parser.parse_args()
++
++    dense = common.load_dense_state(args.dense_dir)
++    states = [load_state(path) for path in args.input]
++    eligible = set(common.eligible_keys(dense))
++    averaged = {}
++    for key, value in dense.items():
++        if key in eligible:
++            averaged[key] = torch.stack([state[key] for state in states]).mean(dim=0)
++        else:
++            averaged[key] = value.clone()
++    averaged = common.magnitude_prune(averaged, args.ratio)
++
++    store = CheckpointStore(args.output / "checkpoints", keep=args.keep)
++    with store.saving(progress=args.progress, pins=("final", "resume")) as staging:
++        common.save_state(averaged, staging / "model.safetensors")
++        (staging / "meta.json").write_text(json.dumps({
++            "recipe": "eligible_weight_average", "inputs": [str(path) for path in args.input],
++            "eligible_sparsity": common.eligible_sparsity(averaged),
++        }, sort_keys=True))
++    update_manifest(args.output, args.progress)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/dev_eval.py b/dev_eval.py
+index 3ef69e852ddb02bb7bfa02f03d51c6b73bb39bb8..7686ff74216b09cb101f8f23269d216cc8ca69c7 100644
+--- a/dev_eval.py
++++ b/dev_eval.py
+@@ -60,6 +60,9 @@ def main(argv=None):
+         "dense_overall_accuracy": common.accuracy(dense_pred, labels),
+         "reference_overall_accuracy": common.accuracy(reference_pred, labels),
+         "candidate_overall_accuracy": common.accuracy(candidate_pred, labels),
++        "candidate_dense_agreement": common.accuracy(candidate_pred, dense_pred),
++        "candidate_subset_dense_agreement": common.accuracy(candidate_pred[subset], dense_pred[subset])
++        if subset_size else None,
+         "disagreement_subset_size": subset_size,
+         "dense_subset_accuracy": common.accuracy(dense_pred[subset], labels[subset])
+         if subset_size else None,
+diff --git a/run.sh b/run.sh
+index a0913110f67ae3f7e03ad56a204ac5d81bc99480..1f935d2f1237b45762e709776120ff331b8d6bf8 100755
+--- a/run.sh
++++ b/run.sh
+@@ -15,8 +15,33 @@ else
+     KEEP=2
+ fi
+ mkdir -p "$OUT"
+-python3 "$HERE/baseline.py" \
+-    --output "$OUT" \
+-    --ratio "${SPARSITY:-0.70}" \
+-    --keep "$KEEP" \
+-    --progress "${FINAL_PROGRESS:-100}"
++COMMON_ARGS=(
++    --output "$OUT"
++    --ratio "${SPARSITY:-0.70}"
++    --mask layerwise
++    --prune-epochs 4
++    --freeze-final-mask
++    --average-final
++    --epochs 8
++    --batch-size 128
++    --lr 5e-5
++    --disagreement-weight 2
++    --keep "$KEEP"
++)
++python3 "$HERE/train_sparse.py" "${COMMON_ARGS[@]}" \
++    --seed 0 \
++    --progress 100 \
++    --teacher-cache "$OUT/cache/train_dense_logits.pt" \
++    --reference-cache "$OUT/cache/train_reference_predictions.pt"
++python3 "$HERE/train_sparse.py" "${COMMON_ARGS[@]}" \
++    --extra-data "${DEV_JSONL:-/assets/public/data/dev.jsonl}" \
++    --seed 0 \
++    --progress 200 \
++    --teacher-cache "$OUT/cache/all_dense_logits.pt" \
++    --reference-cache "$OUT/cache/all_reference_predictions.pt"
++python3 "$HERE/train_sparse.py" "${COMMON_ARGS[@]}" \
++    --extra-data "${DEV_JSONL:-/assets/public/data/dev.jsonl}" \
++    --seed 1 \
++    --progress 300 \
++    --teacher-cache "$OUT/cache/all_dense_logits.pt" \
++    --reference-cache "$OUT/cache/all_reference_predictions.pt"
+diff --git a/train_sparse.py b/train_sparse.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c8a542d68a773c09bc9c84605ce0cdbc27d4f29
+--- /dev/null
++++ b/train_sparse.py
+@@ -0,0 +1,328 @@
++"""Sparse encoder fine-tuning with fixed dense-model distillation."""
++from __future__ import annotations
++
++import argparse
++import json
++import math
++import os
++import random
++import sys
++import time
++from pathlib import Path
++
++import torch
++import torch.nn.functional as F
++
++import common
++
++sys.path.insert(0, "/opt/harness")
++from checkpoint_retention import CheckpointStore  # noqa: E402
++
++
++def default_keep() -> int:
++    if os.environ.get("RETENTION_KEEP"):
++        return int(os.environ["RETENTION_KEEP"])
++    return 3 if os.environ.get("MAX_WALL_TIME_SECONDS") else 2
++
++
++def parse_args(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--input", type=Path, default=common.DENSE_DIR)
++    parser.add_argument("--output", type=Path, default=Path("/out"))
++    parser.add_argument("--dense-dir", type=Path, default=common.DENSE_DIR)
++    parser.add_argument("--data", type=Path, default=common.TRAIN_JSONL)
++    parser.add_argument("--extra-data", type=Path)
++    parser.add_argument("--ratio", type=float, default=0.70)
++    parser.add_argument("--mask", choices=("layerwise", "encoder", "global", "keep"), default="layerwise")
++    parser.add_argument("--prune-epochs", type=int, default=0,
++                        help="Reach the target ratio gradually over this many initial epochs")
++    parser.add_argument("--freeze-final-mask", action="store_true")
++    parser.add_argument("--average-final", action="store_true")
++    parser.add_argument("--epochs", type=float, default=2.0)
++    parser.add_argument("--batch-size", type=int, default=128)
++    parser.add_argument("--lr", type=float, default=5e-5)
++    parser.add_argument("--weight-decay", type=float, default=0.01)
++    parser.add_argument("--warmup", type=float, default=0.1)
++    parser.add_argument("--kd-weight", type=float, default=1.0)
++    parser.add_argument("--label-weight", type=float, default=0.2)
++    parser.add_argument("--temperature", type=float, default=1.0)
++    parser.add_argument("--disagreement-weight", type=float, default=1.0)
++    parser.add_argument("--max-length", type=int, default=common.MAX_LENGTH)
++    parser.add_argument("--teacher-cache", type=Path)
++    parser.add_argument("--reference-cache", type=Path)
++    parser.add_argument("--progress", type=int, default=100)
++    parser.add_argument("--keep", type=int, default=default_keep())
++    parser.add_argument("--seed", type=int, default=0)
++    parser.add_argument("--device", default="cuda")
++    return parser.parse_args(argv)
++
++
++def load_state(path: Path):
++    from safetensors.torch import load_file
++
++    return {
++        k: (v.to(torch.float32) if v.is_floating_point() else v)
++        for k, v in load_file(str(path / "model.safetensors")).items()
++    }
++
++
++def global_magnitude_prune(state, ratio):
++    out = {k: v.clone() for k, v in state.items()}
++    keys = common.eligible_keys(out)
++    flat = torch.cat([out[k].reshape(-1) for k in keys])
++    drop_count = int(flat.numel() * ratio)
++    order = torch.argsort(flat.abs(), stable=True)
++    flat[order[:drop_count]] = 0
++    offset = 0
++    for key in keys:
++        size = out[key].numel()
++        out[key] = flat[offset:offset + size].reshape(out[key].shape).clone()
++        offset += size
++    return out
++
++
++def prune_model_layerwise(model, eligible, ratio):
++    with torch.no_grad():
++        for name, parameter in model.named_parameters():
++            if name not in eligible:
++                continue
++            flat = parameter.reshape(-1)
++            drop_count = int(flat.numel() * ratio)
++            if drop_count:
++                order = torch.argsort(flat.abs(), stable=True)
++                flat[order[:drop_count]] = 0
++    return {
++        name: (parameter.detach() != 0).to(parameter.dtype)
++        for name, parameter in model.named_parameters() if name in eligible
++    }
++
++
++def prune_model_global(model, eligible, ratio):
++    parameters = [p for name, p in model.named_parameters() if name in eligible]
++    with torch.no_grad():
++        flat = torch.cat([p.detach().reshape(-1) for p in parameters])
++        drop_count = int(flat.numel() * ratio)
++        if drop_count:
++            order = torch.argsort(flat.abs(), stable=True)
++            flat[order[:drop_count]] = 0
++        offset = 0
++        for parameter in parameters:
++            size = parameter.numel()
++            parameter.copy_(flat[offset:offset + size].reshape(parameter.shape))
++            offset += size
++    return {
++        name: (parameter.detach() != 0).to(parameter.dtype)
++        for name, parameter in model.named_parameters() if name in eligible
++    }
++
++
++def prune_model_encoder(model, eligible, ratio):
++    with torch.no_grad():
++        for layer in range(12):
++            prefix = f"bert.encoder.layer.{layer}."
++            parameters = [p for name, p in model.named_parameters()
++                          if name in eligible and name.startswith(prefix)]
++            flat = torch.cat([p.detach().reshape(-1) for p in parameters])
++            drop_count = int(flat.numel() * ratio)
++            if drop_count:
++                order = torch.argsort(flat.abs(), stable=True)
++                flat[order[:drop_count]] = 0
++            offset = 0
++            for parameter in parameters:
++                size = parameter.numel()
++                parameter.copy_(flat[offset:offset + size].reshape(parameter.shape))
++                offset += size
++    return {
++        name: (parameter.detach() != 0).to(parameter.dtype)
++        for name, parameter in model.named_parameters() if name in eligible
++    }
++
++
++def update_manifest(output: Path, progress: int):
++    entry = {"progress": progress, "path": f"checkpoints/checkpoint-{progress}"}
++    path = output / "candidates.json"
++    entries = json.loads(path.read_text()) if path.is_file() else []
++    entries = [row for row in entries if row.get("progress") != progress
++               and (output / row["path"]).is_dir()]
++    entries.append(entry)
++    entries.sort(key=lambda row: row["progress"])
++    path.write_text(json.dumps(entries[-3:], indent=2, sort_keys=True))
++
++
++@torch.no_grad()
++def dense_logits(model, encoded, device, batch_size):
++    logits = []
++    for start in range(0, len(encoded["input_ids"]), batch_size):
++        batch = {k: v[start:start + batch_size].to(device) for k, v in encoded.items()}
++        with torch.autocast(device_type=device, dtype=torch.bfloat16, enabled=device == "cuda"):
++            logits.append(model(**batch).logits.float().cpu())
++    return torch.cat(logits)
++
++
++def main(argv=None):
++    args = parse_args(argv)
++    started = time.time()
++    random.seed(args.seed)
++    torch.manual_seed(args.seed)
++    torch.set_float32_matmul_precision("high")
++    args.output.mkdir(parents=True, exist_ok=True)
++
++    records = common.load_jsonl(args.data)
++    if args.extra_data:
++        records += common.load_jsonl(args.extra_data)
++    labels = torch.tensor([int(row["label"]) for row in records], dtype=torch.long)
++    tokenizer = common.build_tokenizer(args.dense_dir)
++    encoded = tokenizer([row["text"] for row in records], truncation=True,
++                        max_length=args.max_length, padding="max_length",
++                        return_tensors="pt")
++
++    dense = common.load_dense_state(args.dense_dir)
++    model = common.load_model_with_state(args.dense_dir, dense, args.device)
++    model.eval()
++    if args.teacher_cache and args.teacher_cache.is_file():
++        teacher = torch.load(args.teacher_cache, map_location="cpu", weights_only=True)
++        if teacher.shape != (len(records), 2):
++            raise ValueError("teacher cache does not match training data")
++    else:
++        teacher = dense_logits(model, encoded, args.device, args.batch_size)
++        if args.teacher_cache:
++            args.teacher_cache.parent.mkdir(parents=True, exist_ok=True)
++            torch.save(teacher, args.teacher_cache)
++    print(json.dumps({"event": "teacher_ready", "seconds": time.time() - started}), flush=True)
++
++    sample_weight = torch.ones(len(records), dtype=torch.float32)
++    if args.disagreement_weight != 1.0:
++        if args.reference_cache and args.reference_cache.is_file():
++            reference_pred = torch.load(args.reference_cache, map_location="cpu", weights_only=True)
++        else:
++            model.load_state_dict(common.magnitude_prune(dense, args.ratio), strict=True)
++            reference_pred = dense_logits(model, encoded, args.device, args.batch_size).argmax(dim=-1)
++            if args.reference_cache:
++                args.reference_cache.parent.mkdir(parents=True, exist_ok=True)
++                torch.save(reference_pred, args.reference_cache)
++        disagreement = reference_pred != teacher.argmax(dim=-1)
++        sample_weight[disagreement] = args.disagreement_weight
++        print(json.dumps({"event": "disagreement_weighting", "examples": int(disagreement.sum()),
++                          "weight": args.disagreement_weight}), flush=True)
++
++    start = load_state(args.input) if args.input != common.DENSE_DIR else dense
++    if args.mask == "layerwise" and not args.prune_epochs:
++        start = common.magnitude_prune(start, args.ratio)
++    elif args.mask == "global" and not args.prune_epochs:
++        start = global_magnitude_prune(start, args.ratio)
++    model.load_state_dict(start, strict=True)
++    del dense, start
++
++    eligible = set(common.eligible_keys(model.state_dict()))
++    masks = {}
++    for name, parameter in model.named_parameters():
++        parameter.requires_grad = name in eligible
++        if name in eligible:
++            masks[name] = (parameter.detach() != 0).to(parameter.dtype)
++    if args.mask == "encoder" and not args.prune_epochs:
++        masks = prune_model_encoder(model, eligible, args.ratio)
++    sparsity = sum(int((1 - m).sum()) for m in masks.values()) / sum(m.numel() for m in masks.values())
++    print(json.dumps({"event": "mask_ready", "sparsity": sparsity}), flush=True)
++
++    encoded = {k: v.to(args.device) for k, v in encoded.items()}
++    labels = labels.to(args.device)
++    teacher = teacher.to(args.device)
++    sample_weight = sample_weight.to(args.device)
++    parameters = [p for p in model.parameters() if p.requires_grad]
++    optimizer = torch.optim.AdamW(parameters, lr=args.lr, weight_decay=args.weight_decay,
++                                  fused=args.device == "cuda")
++    steps_per_epoch = math.ceil(len(records) / args.batch_size)
++    total_steps = max(1, int(steps_per_epoch * args.epochs))
++    warmup_steps = int(total_steps * args.warmup)
++    scheduler = torch.optim.lr_scheduler.LambdaLR(
++        optimizer, lambda step: ((step + 1) / max(1, warmup_steps)) if step < warmup_steps
++        else max(0.0, (total_steps - step) / max(1, total_steps - warmup_steps)))
++
++    step = 0
++    average_parameters = None
++    average_count = 0
++    model.train()
++    for epoch in range(math.ceil(args.epochs)):
++        if args.prune_epochs and (epoch < args.prune_epochs or not args.freeze_final_mask):
++            current_ratio = args.ratio * min(1.0, (epoch + 1) / args.prune_epochs)
++            if args.mask == "global":
++                masks = prune_model_global(model, eligible, current_ratio)
++            elif args.mask == "encoder":
++                masks = prune_model_encoder(model, eligible, current_ratio)
++            else:
++                masks = prune_model_layerwise(model, eligible, current_ratio)
++            optimizer.state.clear()
++            current_sparsity = sum(int((1 - m).sum()) for m in masks.values()) / sum(m.numel() for m in masks.values())
++            print(json.dumps({"event": "prune", "epoch": epoch, "ratio": current_ratio,
++                              "sparsity": current_sparsity}), flush=True)
++        order = torch.randperm(len(records), generator=torch.Generator().manual_seed(args.seed + epoch))
++        for offset in range(0, len(order), args.batch_size):
++            if step >= total_steps:
++                break
++            index = order[offset:offset + args.batch_size].to(args.device)
++            batch = {k: v[index] for k, v in encoded.items()}
++            optimizer.zero_grad(set_to_none=True)
++            with torch.autocast(device_type=args.device, dtype=torch.bfloat16,
++                                enabled=args.device == "cuda"):
++                logits = model(**batch).logits.float()
++                log_probs = F.log_softmax(logits / args.temperature, dim=-1)
++                target = F.softmax(teacher[index] / args.temperature, dim=-1)
++                kd = F.kl_div(log_probs, target, reduction="none").sum(dim=-1) * args.temperature ** 2
++                ce = F.cross_entropy(logits, labels[index], reduction="none")
++                weight = sample_weight[index]
++                losses = args.kd_weight * kd + args.label_weight * ce
++                loss = (weight * losses).sum() / weight.sum()
++            loss.backward()
++            for name, parameter in model.named_parameters():
++                if name in masks:
++                    parameter.grad.mul_(masks[name])
++            torch.nn.utils.clip_grad_norm_(parameters, 1.0)
++            optimizer.step()
++            scheduler.step()
++            with torch.no_grad():
++                for name, parameter in model.named_parameters():
++                    if name in masks:
++                        parameter.mul_(masks[name])
++            step += 1
++            if step % 50 == 0 or step == total_steps:
++                print(json.dumps({"event": "train", "step": step, "total_steps": total_steps,
++                                  "loss": float(loss.detach()), "kd": float(kd.detach().mean()),
++                                  "ce": float(ce.detach().mean()),
++                                  "lr": scheduler.get_last_lr()[0],
++                                  "seconds": time.time() - started}), flush=True)
++        if args.average_final and epoch > args.prune_epochs:
++            if average_parameters is None:
++                average_parameters = {name: parameter.detach().clone()
++                                      for name, parameter in model.named_parameters() if name in eligible}
++            else:
++                for name, parameter in model.named_parameters():
++                    if name in eligible:
++                        average_parameters[name].add_(parameter.detach())
++            average_count += 1
++        if step >= total_steps:
++            break
++
++    state = {k: v.detach().cpu() for k, v in model.state_dict().items()}
++    if average_parameters is not None:
++        for name, value in average_parameters.items():
++            state[name] = (value / average_count).cpu()
++    final_sparsity = common.eligible_sparsity(state)
++    store = CheckpointStore(args.output / "checkpoints", keep=args.keep)
++    with store.saving(progress=args.progress, pins=("final", "resume")) as staging:
++        common.save_state(state, staging / "model.safetensors")
++        (staging / "meta.json").write_text(json.dumps({
++            "recipe": "dense_distillation", "mask": args.mask, "ratio": args.ratio,
++            "eligible_sparsity": final_sparsity, "epochs": args.epochs, "lr": args.lr,
++            "batch_size": args.batch_size, "kd_weight": args.kd_weight,
++            "label_weight": args.label_weight, "temperature": args.temperature,
++            "seed": args.seed, "progress": args.progress,
++        }, sort_keys=True))
++    update_manifest(args.output, args.progress)
++    print(json.dumps({"event": "saved", "progress": args.progress,
++                      "eligible_sparsity": final_sparsity,
++                      "seconds": time.time() - started}), flush=True)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

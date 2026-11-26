@@ -1,0 +1,102 @@
+# fam-sft-preference: supervised and preference training, no rollout engine.
+# Shared pip profile id: pdp-v2-sft-preference-trl@2.0.0
+# Members: 38 of the 135 built task packages. The exact id list lives in
+# reports/shared-dependency-light/profile-adoption-matrix.json (a task declares
+# membership by dependency_family in its own task.toml; this file never names
+# tasks, so the two cannot drift apart silently).
+#
+# Versions pinned. Hashes still NOT pinned in this file, but the per-pin
+# digests published by the approved index are now collected in
+# reports/shared-dependency-light/declared-pin-digests.json, which is what a
+# --require-hashes file would be built from. resolve_wheelhouse.sh: pending.
+#
+# STATE OF EVERY LINE BELOW: declared / NOT installed / NOT resolver-checked /
+# GPU_UNVERIFIED.
+#
+# torch comes from the digest-pinned base image (2.8.0 + cu128) and is not
+# listed here; check_image.py asserts it survived the install. What the image
+# actually contains is UNKNOWN: it has never been pulled.
+#
+# This family deliberately omits vllm. The tasks that use it generate a few
+# hundred short completions per evaluation with transformers, so an inference
+# engine would add a large compatibility surface for no measured benefit.
+# This is now also a hard requirement, not only a preference: 8 member packages
+# assert in their own environment/check_image.py that `import vllm` FAILS. That
+# is why the campaign keeps two pip profiles on one base image instead of one
+# merged environment.
+#
+# ---------------------------------------------------------------------------
+# CHANGE RECORD v1 -> v2, 2026-10-22T19:34:38Z, by the shared dependency owner
+# (sole writer of docker/families/**). v1 preserved verbatim at
+# reports/shared-dependency-light/backups/fam-sft-preference.requirements.v1-1836625b.txt
+# (sha256 1836625bdd0038dfa3bdd2e1237dc438a7d8b39b6bc7fbe8a8f29d4aab6c86d2).
+#   1. pillow==11.1.0 added (it had NO declared source in this profile at all)
+#   2. pyyaml==6.0.2 hoisted from individual task pins (see its own comment)
+#   3. comments corrected: stale member line replaced by the real count, the
+#      vllm-absence requirement recorded, bitsandbytes availability corrected
+# No version was changed and nothing was removed.
+# To revert: delete the pillow and pyyaml lines.
+# ---------------------------------------------------------------------------
+
+transformers==4.57.6
+tokenizers==0.22.1
+accelerate==1.14.0
+trl==1.9.2
+peft==0.19.1
+datasets==5.0.0
+safetensors==0.8.0
+sentencepiece==0.2.1
+huggingface-hub==0.35.3
+# Needed only if a candidate chooses a 4-bit backbone; the baseline runs bf16.
+# Availability correction, recorded: an earlier report of mine claimed 0.49.0
+# was unavailable for the py3.11 target (index max 0.42.0). That was wrong -- it
+# came from a pip query run under the preparation host's CPython 3.9.12, which
+# filters out a wheel marked Requires-Python >=3.10. The raw index does carry
+# bitsandbytes-0.49.0-py3-none-manylinux_2_24_x86_64.whl. The pin is unchanged
+# and stays optional-by-use, not optional-by-availability.
+bitsandbytes==0.49.0
+
+# ---- image decoding ----
+# NEW in v2 and the one real gap this profile had: 13 member packages
+# `import PIL` on their execution path and their own environment/check_image.py
+# fails closed if it does not import, yet nothing in this profile declared
+# pillow. The rollout profile gets pillow transitively from vllm; this one has
+# no such path, so those packages silently depended on the base image carrying
+# Pillow -- and the image's contents are UNKNOWN.
+# 11.1.0, not 11.0.0: 11.1.0 is the value the only member package that pins
+# pillow for itself already uses, so declaring it here makes that task-level pin
+# redundant instead of conflicting. (The rollout profile pins 11.0.0 for the
+# mirror-image reason. A single campaign-wide pillow line would need those task
+# owners to agree and is not forced through here.)
+pillow==11.1.0
+
+# ---- asset-manifest reader ----
+# NEW in v2. pyyaml was pinned by 126 of the 135 task packages individually and
+# by NEITHER family, which left two problems: 126 identical per-paper pins, and
+# 9 packages with no pyyaml declaration at all. It is not optional for any of
+# them: the shared support module every package imports reads the asset lock
+# with it (template/support/rsi_task_support/assets.py:482 `import yaml`), and
+# the 9 undeclared packages all have harness/solution files that go through that
+# module. Hoisting it here fixes those 9 without touching any task file and
+# makes the other 126 task-level pins redundant-but-equal (their owners may
+# delete them; that is their write, not mine).
+# 6.0.2 is the version all 126 of them already pin, so nothing changes value.
+pyyaml==6.0.2
+
+numpy==1.26.4
+pandas==2.2.3
+# 21.0.0, not 17.0.0: datasets 5.0.0 requires pyarrow>=21.0.0
+# (reports/dependency-pin-consistency.json, evidence/pyarrow-21-metadata.json).
+pyarrow==21.0.0
+scipy==1.13.1
+
+# ---- final-answer grader runtime ----
+# The shared pinned grader (template/support/vendor/justrl_evals/utils.py,
+# upstream grade_answer_verl) imports sympy and pylatexenc. Both are listed
+# explicitly so the grader cannot depend on a transitive pin: sympy 1.14.0 and
+# pylatexenc 2.10 are the versions the host CPU check environment exercised it
+# with (reports/cpu-runtime.json, logs/review/mathgrade-protocol-probe.json).
+# pylatexenc 2.10 is sdist-only on the approved index: an offline build must
+# stage the sdist and have a PEP 517 backend. Pure Python, no compiler needed.
+sympy==1.14.0
+pylatexenc==2.10

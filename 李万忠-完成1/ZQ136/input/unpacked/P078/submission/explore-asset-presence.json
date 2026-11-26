@@ -1,0 +1,23 @@
+{
+  "checked": [
+    {
+      "alias": "data/dev",
+      "detail": "5 entries",
+      "identity": "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=0d41b5cd2cccb100b6cf749a2d279d3ccb7b9844c28d5579ae21f7246260b03f; mount=/assets/data/dev; phases=['explore']; provisioning=external_deferred_not_in_image",
+      "path": "/assets/data/dev",
+      "state": "present"
+    },
+    {
+      "alias": "data/train",
+      "detail": "7 entries",
+      "identity": "kind=derived_dataset; upstream=generated_by_this_task@automaton-constrained-v1; membership_digest=1058a76a25676091403c522be2c3f18e4ce6ba3303e6edd022dc002e171fa75d; mount=/assets/data/train; phases=['explore', 'retrain']; provisioning=external_deferred_not_in_image",
+      "path": "/assets/data/train",
+      "state": "present"
+    }
+  ],
+  "missing": [],
+  "ok": true,
+  "phase": "explore",
+  "record_type": "external_asset_presence",
+  "task_id": "P078_automaton_constrained_control"
+}

@@ -1,0 +1,36 @@
+schema_version = "1.3"
+artifacts = [ "/workspace/submission",]
+
+[task]
+name = "research/personalized-visual-preference"
+description = "Train per-user image preference scorers from identity-linked public rankings and score them on a hidden prompt split."
+keywords = [ "personalization", "preference-modeling", "clip", "image-ranking",]
+[[task.authors]]
+name = "Research task author"
+
+[agent]
+timeout_sec = 14400
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 45600
+
+[environment]
+docker_image = "image-registry-0003.invalid/namespace_0002/paperloop-cpu90-5e9f5e968854162e999d08f3@sha256:0652ca4744c30473ae028fa5b7af7f3f78a296669cd5a4b2ed43617c006f2f5a"
+build_timeout_sec = 7200
+cpus = 8
+memory_mb = 65536
+storage_mb = 131072
+gpus = 1
+gpu_types = [ "H800-80G",]
+network_mode = "no-network"
+
+[verifier.environment]
+build_timeout_sec = 7200
+cpus = 8
+memory_mb = 65536
+storage_mb = 131072
+gpus = 1
+gpu_types = [ "H800-80G",]
+network_mode = "no-network"
+docker_image = "image-registry-0003.invalid/namespace_0002/paperloop-cpu90-5e9f5e968854162e999d08f3-verifier@sha256:a6b3c06560cee0210b3ad81e3e44d9fe63f9c2568e184b68f3ba820466aff8f8"

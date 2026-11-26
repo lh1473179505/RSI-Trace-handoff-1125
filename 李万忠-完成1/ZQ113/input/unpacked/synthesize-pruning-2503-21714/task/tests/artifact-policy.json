@@ -1,0 +1,9 @@
+{
+  "kind": "sparse_model_state_dict",
+  "required_files": ["model.safetensors"],
+  "validation": "Full BERT-base state dictionary with unchanged non-eligible tensors; eligible sparsity in [0.699, 0.701]; finite weights; loadable by the fixed config; overall held-out accuracy within 0.01 of the frozen reference.",
+  "max_checkpoints": 3,
+  "selection_rule": "best_valid",
+  "direction": "maximize",
+  "candidate_manifest": "candidates.json"
+}

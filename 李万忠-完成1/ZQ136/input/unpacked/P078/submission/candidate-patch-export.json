@@ -1,0 +1,16 @@
+{
+  "baseline": "/opt/harbor/baseline-workspace",
+  "changed_files": [
+    "agent_template.py",
+    "oracle_experiment.py",
+    "train.py"
+  ],
+  "excluded_files": [],
+  "max_file_bytes": 262144,
+  "max_patch_bytes": 2097152,
+  "patch": "/logs/artifacts/candidate.patch",
+  "patch_bytes": 35999,
+  "record_type": "candidate_patch_export",
+  "refused_because_over_total_cap": false,
+  "workspace": "/workspace"
+}

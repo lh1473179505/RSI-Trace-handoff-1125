@@ -1,0 +1,41 @@
+{
+  "round": "2026-11-26 14:06:13 回执后返修",
+  "threshold": "严格大于85%",
+  "annotator": "ZQ045",
+  "feishu": {
+    "base_token": "D9T2bA9mPaZZzTs4HencWDk2nze",
+    "table_id": "tblAbilo9BEmtS7v",
+    "view_id": "vewZE3G8W8",
+    "login": "用户866341"
+  },
+  "receipts": [
+    {"record": "ZQ045", "record_id": "reczz28dstlmPpow", "paper": "synthesize-image-reward-optimization-2503-11240", "state": "不通过", "can_repair": false, "submitted": "2026-11-26T14:00:52+08:00", "audited": "2026-11-26 14:06:13", "score": "64.19%", "I": 138, "U": 215, "old_words": 179, "ref_words": 174, "sha256": "df6d19035d3c34335d724af5b645171eb4cb9d97ef49f0c992e070eec8950d32", "attachment": "李万忠-完成1/2026-11-26_1406回执/ZQ045/synthesize-image-reward-optimization-2503-11240.xlsm", "quality_report": null},
+    {"record": "ZQ046", "record_id": "reczz28dstlmOaei", "paper": "synthesize-image-reward-optimization-2511-20513", "state": "不通过", "can_repair": false, "submitted": "2026-11-26T14:00:52+08:00", "audited": "2026-11-26 14:06:13", "score": "65.91%", "I": 87, "U": 132, "old_words": 110, "ref_words": 109, "sha256": "5a5c265836f81f3ba7d247929f195be6d1968758eac4cd48ee3f8b51868b2784", "attachment": "李万忠-完成1/2026-11-26_1406回执/ZQ046/synthesize-image-reward-optimization-2511-20513.xlsm", "quality_report": null},
+    {"record": "ZQ112", "record_id": "reczz28dvUyDII28", "paper": "synthesize-pruning-2308-03449", "state": "待返修", "can_repair": true, "submitted": "2026-11-26T14:00:53+08:00", "audited": "2026-11-26 14:06:13", "score": "62.10%", "I": 77, "U": 124, "old_words": 106, "ref_words": 95, "old_fp": 29, "old_fn": 18, "sha256": "1f450208895a5638c570d41b45416fb3f4cdacfe93a5c3470ed510e7afd223db", "attachment": "李万忠-完成1/2026-11-26_1406回执/ZQ112/synthesize-pruning-2308-03449.xlsm", "quality_report": null},
+    {"record": "ZQ113", "record_id": "reczz28dvUyDIMmL", "paper": "synthesize-pruning-2503-21714", "state": "待返修", "can_repair": true, "submitted": "2026-11-26T14:00:54+08:00", "audited": "2026-11-26 14:06:13", "score": "72.73%", "I": 184, "U": 253, "old_words": 234, "ref_words": 203, "old_fp": 50, "old_fn": 19, "sha256": "44246c594f13bb1d1290ae41bad3704053f742bd8a81313dde33e2ebf41830be", "attachment": "李万忠-完成1/2026-11-26_1406回执/ZQ113/synthesize-pruning-2503-21714.xlsm", "quality_report": null}
+  ],
+  "receipts_1452": [
+    {"record": "ZQ112", "record_id": "reczz28dvUyDII28", "paper": "synthesize-pruning-2308-03449", "state": "待返修", "submitted": "2026-11-26T14:48:45+08:00", "audited": "2026-11-26 14:52:24", "score": "49.25%", "I": 66, "U": 134, "words": 105, "ref_words": 95, "fp": 39, "fn": 29, "file_token": "HZN9bKZN4ouz3jxMQrCczhmKnBf", "sha256": "1990c1ba30de173208e78c7eb113d1fff90ae13c064224be1c9622e1ac2de21d", "attachment": "李万忠-完成1/2026-11-26_1452回执/ZQ112/synthesize-pruning-2308-03449.xlsm", "quality_report": null},
+    {"record": "ZQ113", "record_id": "reczz28dvUyDIMmL", "paper": "synthesize-pruning-2503-21714", "state": "待返修", "submitted": "2026-11-26T14:48:46+08:00", "audited": "2026-11-26 14:52:24", "score": "63.20%", "I": 170, "U": 269, "words": 236, "ref_words": 203, "fp": 66, "fn": 33, "file_token": "Wtiubmn3Ko3AcPxlwbQczNTxn1U", "sha256": "1357ef2345cae96145c4b2b3f1593dba001b42ab013a31d595d1f90296b1caa7", "attachment": "李万忠-完成1/2026-11-26_1452回执/ZQ113/synthesize-pruning-2503-21714.xlsm", "quality_report": null}
+  ],
+  "reconciliation_1452": {
+    "scored_version": "2026-11-26_1406后返修 的两份新稿（被评附件下载后 SHA-256 与本地新稿逐字节一致）",
+    "threshold": "严格大于85%",
+    "ZQ112": {"removed": 17, "added": 16, "edits": 33, "toward_reference": 6, "away_from_reference": 27, "old_right_wrong_missing": [77, 29, 18], "new_right_wrong_missing": [66, 39, 29]},
+    "ZQ113": {"removed": 18, "added": 20, "edits": 38, "toward_reference": 4, "away_from_reference": 34, "old_right_wrong_missing": [184, 50, 19], "new_right_wrong_missing": [170, 66, 33]},
+    "note": "两轮反推参考词数一致（95、203）。汇总回执只能给出改对/改错的总数，不能定位具体哪几处。本批返修规则整体为负收益，不要再整类套用。"
+  },
+  "candidates": [
+    {"record": "ZQ112", "output": "李万忠-完成1/2026-11-26_1406后返修/synthesize-pruning-2308-03449.xlsm", "sha256": "1990c1ba30de173208e78c7eb113d1fff90ae13c064224be1c9622e1ac2de21d", "units": 9, "steps": 95, "words": 105, "removed": 17, "added": 16, "upper_bound": 0.8691588785046729, "platform_score": "49.25%（66/134），2026-11-26 14:52:24 回执，低于上一版 62.10%", "uploaded": true, "submitted": "2026-11-26 14:48:45（北京时间，非本会话点击）", "state": "待返修", "removed_old_file_token": "XQcTbSaFAo46S8xdJS1c4tCEnId", "uploaded_file_token": "HZN9bKZN4ouz3jxMQrCczhmKnBf", "uploaded_size": 22700, "readback": "李万忠-完成1/2026-11-26_上传回读/ZQ112/synthesize-pruning-2308-03449.xlsm", "readback_sha256": "1990c1ba30de173208e78c7eb113d1fff90ae13c064224be1c9622e1ac2de21d"},
+    {"record": "ZQ113", "output": "李万忠-完成1/2026-11-26_1406后返修/synthesize-pruning-2503-21714.xlsm", "sha256": "1357ef2345cae96145c4b2b3f1593dba001b42ab013a31d595d1f90296b1caa7", "units": 21, "steps": 67, "words": 236, "removed": 18, "added": 20, "upper_bound": 0.8601694915254238, "platform_score": "63.20%（170/269），2026-11-26 14:52:24 回执，低于上一版 72.73%", "uploaded": true, "submitted": "2026-11-26 14:48:46（北京时间，非本会话点击）", "state": "待返修", "removed_old_file_token": "Om7AbYzLJoYNWDxKbSgcfvggnRk", "uploaded_file_token": "Wtiubmn3Ko3AcPxlwbQczNTxn1U", "uploaded_size": 25194, "readback": "李万忠-完成1/2026-11-26_上传回读/ZQ113/synthesize-pruning-2503-21714.xlsm", "readback_sha256": "1357ef2345cae96145c4b2b3f1593dba001b42ab013a31d595d1f90296b1caa7"}
+  ],
+  "upload": {
+    "authorized_by_user": true,
+    "performed_at": "2026-11-26 14:46（北京时间）",
+    "field": "交付文件excel",
+    "state_after": "上传后两条记录各且仅有一份新附件，当时状态仍为待返修；随后 14:48:45–46 记录被提交（非本会话点击），14:52:24 出分，见 receipts_1452",
+    "note": "首次并行上传遇飞书服务端媒体错误/限流，确认字段无残留后串行重试成功；回读 SHA-256 与本地新稿逐字节一致"
+  },
+  "evidence": "复盘与返修依据.md",
+  "verification": "返修迭代归档/check_workbook.py 全部断言通过（ZIP、VBA、数据验证、冻结窗格、身份字段、Step 覆盖、回执对账）"
+}

@@ -1,0 +1,46 @@
+{
+  "archive_sha256": "2a55c4257e53b5d85fcf8edf00afd79e9ece5df872a9049ab1ea70b57494213a",
+  "file_count": 2,
+  "files": [
+    "run.sh",
+    "train.py"
+  ],
+  "policy": {
+    "allowed_suffixes": [
+      ".bash",
+      ".c",
+      ".cfg",
+      ".cpp",
+      ".csv",
+      ".diff",
+      ".env",
+      ".go",
+      ".h",
+      ".ini",
+      ".j2",
+      ".java",
+      ".jinja",
+      ".js",
+      ".json",
+      ".jsonl",
+      ".md",
+      ".patch",
+      ".py",
+      ".rs",
+      ".sh",
+      ".sql",
+      ".toml",
+      ".ts",
+      ".tsv",
+      ".txt",
+      ".yaml",
+      ".yml"
+    ],
+    "max_files": 4000,
+    "max_total_bytes": 67108864,
+    "note": "source and configuration only; no weights, pictures, datasets or archives"
+  },
+  "status": "exported",
+  "tool": "recipe_tool.export",
+  "total_bytes": 25842
+}

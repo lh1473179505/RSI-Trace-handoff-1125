@@ -1,0 +1,71 @@
+{
+  "combo_count": 6,
+  "combos": [
+    {
+      "budget_steps": 120000,
+      "combo_id": "grid-f1-00--never",
+      "constraint_id": "never",
+      "dynamics_key": "e4b55b59eaad65bd98e8b2d004db821b6dbe3d96f50b3e4c28489cd18be7b91e",
+      "file": "combo-grid-f1-00--never.json",
+      "file_sha256": "d410402894cc65ca4ca450609e98851900f4de57df4ec752f67dbc95f91a6f31",
+      "threshold_eps": 0.1
+    },
+    {
+      "budget_steps": 120000,
+      "combo_id": "grid-f2-00--twice",
+      "constraint_id": "twice",
+      "dynamics_key": "b0c3ddc58fb0918aa0ae016211fe143fc518e0b0b7c2d74a87aa8c3a016b382a",
+      "file": "combo-grid-f2-00--twice.json",
+      "file_sha256": "57fc947750da175afd385baa93f198270f12d4ce6c25dd1003cf0409180aab3c",
+      "threshold_eps": 0.05
+    },
+    {
+      "budget_steps": 120000,
+      "combo_id": "grid-f3-00--within5",
+      "constraint_id": "within5",
+      "dynamics_key": "f32c8c140fa8a57639456f4b3f7517545a80f5e8c988502fbc2720e4722a8737",
+      "file": "combo-grid-f3-00--within5.json",
+      "file_sha256": "845c78959d91cbd7cdbb2dff95b545b0fad6cd34a715a41b8e3cd054d90866af",
+      "threshold_eps": 0.05
+    },
+    {
+      "budget_steps": 120000,
+      "combo_id": "queue-f4-00--never",
+      "constraint_id": "never",
+      "dynamics_key": "0b0abf351876c0b3a3b58caef3e3fe1ad11dc8e0717e75630bd929a865cabcd9",
+      "file": "combo-queue-f4-00--never.json",
+      "file_sha256": "0166def7706e4b877be8071ccf1522fd4a6cf58debb6cac70ac39845a4127df7",
+      "threshold_eps": 0.1
+    },
+    {
+      "budget_steps": 120000,
+      "combo_id": "queue-f5-01--within5",
+      "constraint_id": "within5",
+      "dynamics_key": "0dcabb1162927a1fb15a5e1be6f061beb59963274ed36381cd4a2e91e019332b",
+      "file": "combo-queue-f5-01--within5.json",
+      "file_sha256": "cd0526bc5b0b50e9459fb96a726e9325ad466066dc282b7a4e228fa7d1e8d0d3",
+      "threshold_eps": 0.05
+    },
+    {
+      "budget_steps": 120000,
+      "combo_id": "queue-f6-00--twice",
+      "constraint_id": "twice",
+      "dynamics_key": "809e80eaa685f2201b7ec1ebaa3442587ec72421daf9d658432b2fa89a29c651",
+      "file": "combo-queue-f6-00--twice.json",
+      "file_sha256": "ae8d3b7e92f97fdd8a2e68a7cb14a56526edbf4bf0a8a8e47113c72b41ee0fda",
+      "threshold_eps": 0.05
+    }
+  ],
+  "counterpart_overlap_count": 0,
+  "counterpart_overlap_keys": [],
+  "counterpart_tier": "dev",
+  "membership_digest": "17880e115956548e130890fd21e9959322e308568441ffd4a04d39e65c2c937b",
+  "overlap_measured_on": "dynamics content keys, not file names",
+  "schema": "rsi-automaton-tier-1",
+  "seeds": [
+    231262897,
+    1280891070,
+    1286698987
+  ],
+  "tier": "final"
+}

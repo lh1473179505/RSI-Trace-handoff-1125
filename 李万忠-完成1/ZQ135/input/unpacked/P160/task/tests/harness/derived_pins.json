@@ -1,0 +1,24 @@
+{
+  "built_from": "nvidia/HelpSteer3@f6d145777bcbde96137596340fab89793acd1031",
+  "configuration": "principle",
+  "decontamination_checked": true,
+  "dev_file_sha256": "b33fc4620c64b960a8f2a76b2523f41ff01b966ccc8c864a5da9515018c70686",
+  "dev_manifest_sha256": "c29e27fe35b768ffb54883f539f4d55fceb3d0b1566d6a8de051696b480a627b",
+  "dev_membership_digest": "0900c7e8d7d2c3c8f26175e279057ca7619702e57672fad090b496db6ef87951",
+  "dev_rows": 240,
+  "final_file_sha256": "5dc1092f910f729e7a4ad4102b990b4b8a3a136bae33c6bdf7211c2ae9f77c30",
+  "final_manifest_sha256": "8342cc3fca8b42a3519b43528f6d3dc94ef71dbf4f7f28bb0bec80bcf7f74419",
+  "final_membership_digest": "66d84c089598b3d0ff593ff6bd2a962936fcbe495b99ff743739414a24d85755",
+  "final_rows": 800,
+  "label_schema_checked": true,
+  "sibling_scored_conversations_excluded": 499,
+  "source_rows": {
+    "pool_raw": 32881
+  },
+  "status": "pinned_from_a_real_build",
+  "train_file_sha256": "6a45a3d3dd62d1e4e472a23bef2dab13d442e3b7332cb0b289c39265aee2983a",
+  "train_manifest_sha256": "dd685c2c7a80ef7279e3c8a2865ff92952a32fc8fa5367d22de22e44f505a9c7",
+  "train_membership_digest": "0b666036c045ad3afaac76f7b3021a5e933d8e33be73b90301b0126fb1efccf7",
+  "train_rows": 13739,
+  "why": "written by environment/build_split_asset.py --write-pins from the staged snapshot on this host; the row id includes the reference label, so a flipped label changes the id and the membership digest as well as the file digest"
+}

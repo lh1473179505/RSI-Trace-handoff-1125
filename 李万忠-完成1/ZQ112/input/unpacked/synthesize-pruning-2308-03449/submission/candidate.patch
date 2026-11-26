@@ -1,0 +1,533 @@
+diff --git a/prunelib/model_io.py b/prunelib/model_io.py
+index 702b0625a06aa058b405b51cb716a4f7763d27b4..3cdab9b3eb6bcf5a7f0d13b076fb78ac7fd2e330 100644
+--- a/prunelib/model_io.py
++++ b/prunelib/model_io.py
+@@ -66,7 +66,7 @@ def load_base_model(base_dir: str = BASE_MODEL_DIR, device: str = "cuda"):
+     from transformers import BertForSequenceClassification
+ 
+     config_dict = load_base_config(base_dir)
+-    config = BertForSequenceClassification.config_class.from_dict(config_dict)
++    config = BertForSequenceClassification.config_class.from_dict(load_base_config(base_dir))
+     config.num_labels = 2
+     config.return_dict = True
+     model = BertForSequenceClassification(config)
+diff --git a/prunelib/reconstruct.py b/prunelib/reconstruct.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2110451163f93d101470f41cba6e5c05ac7813ae
+--- /dev/null
++++ b/prunelib/reconstruct.py
+@@ -0,0 +1,211 @@
++from __future__ import annotations
++
++import time
++from dataclasses import dataclass
++
++import torch
++
++
++@dataclass
++class LayerStats:
++    h: torch.Tensor
++    g: torch.Tensor
++    sx: torch.Tensor
++    sy: torch.Tensor
++    n: int
++
++    @classmethod
++    def empty(cls, features: int, outputs: int, device: str = "cuda"):
++        return cls(
++            torch.zeros(features, features, dtype=torch.float64, device=device),
++            torch.zeros(features, outputs, dtype=torch.float64, device=device),
++            torch.zeros(features, dtype=torch.float64, device=device),
++            torch.zeros(outputs, dtype=torch.float64, device=device),
++            0,
++        )
++
++    @torch.no_grad()
++    def add(self, x: torch.Tensor, y: torch.Tensor, mask: torch.Tensor) -> None:
++        keep = mask.reshape(-1).bool()
++        x = x.reshape(-1, x.shape[-1])[keep].float()
++        y = y.reshape(-1, y.shape[-1])[keep].float()
++        self.h += (x.T @ x).double()
++        self.g += (x.T @ y).double()
++        self.sx += x.sum(dim=0).double()
++        self.sy += y.sum(dim=0).double()
++        self.n += x.shape[0]
++
++    def centered(self, ridge: float):
++        h = self.h - torch.outer(self.sx, self.sx) / self.n
++        g = self.g - torch.outer(self.sx, self.sy) / self.n
++        damp = ridge * torch.diagonal(h).mean().clamp_min(1e-12)
++        h = (h + h.T) * 0.5
++        h += damp * torch.eye(h.shape[0], dtype=h.dtype, device=h.device)
++        return h, g
++
++
++def prepare_batches(tokenizer, rows, batch_size: int = 128, max_length: int = 256):
++    batches = []
++    for start in range(0, len(rows), batch_size):
++        chunk = rows[start:start + batch_size]
++        encoded = tokenizer(
++            [row["question"] for row in chunk],
++            [row["sentence"] for row in chunk],
++            padding=True,
++            truncation=True,
++            max_length=max_length,
++            return_tensors="pt",
++        )
++        batches.append({key: value.cuda() for key, value in encoded.items()})
++    return batches
++
++
++@torch.no_grad()
++def collect_layer_stats(model, batches, layer: int):
++    att_linear = model.bert.encoder.layer[layer].attention.output.dense
++    ffn_linear = model.bert.encoder.layer[layer].output.dense
++    att = LayerStats.empty(768, 768)
++    ffn = LayerStats.empty(3072, 768)
++
++    def hook(stats):
++        def capture(module, args, output):
++            stats.add(args[0].detach(), output.detach(), current_mask)
++        return capture
++
++    handles = [att_linear.register_forward_hook(hook(att)),
++               ffn_linear.register_forward_hook(hook(ffn))]
++    try:
++        for batch in batches:
++            current_mask = batch["attention_mask"]
++            model(**batch)
++    finally:
++        for handle in handles:
++            handle.remove()
++    return att, ffn
++
++
++def _fit_inverse(h: torch.Tensor, g: torch.Tensor):
++    c = torch.linalg.inv(h).float()
++    b = (c.double() @ g).float()
++    return c, b
++
++
++@torch.no_grad()
++def obs_single(h: torch.Tensor, g: torch.Tensor, count: int, with_costs: bool = False):
++    c, b = _fit_inverse(h, g)
++    size = h.shape[0]
++    active = torch.ones(size, dtype=torch.bool, device=h.device)
++    removed = []
++    costs = []
++    started = time.time()
++    for step in range(count):
++        diagonal = torch.diagonal(c).clamp_min(1e-12)
++        scores = (b * b).sum(dim=1) / diagonal
++        scores[~active] = float("inf")
++        index = int(scores.argmin().item())
++        costs.append(max(0.0, float(scores[index].item())))
++        column = c[:, index].clone()
++        row = b[index].clone()
++        pivot = column[index].clamp_min(1e-12)
++        multiplier = column / pivot
++        b -= multiplier[:, None] * row[None, :]
++        c -= multiplier[:, None] * column[None, :]
++        active[index] = False
++        removed.append(index)
++        if (step + 1) % 512 == 0 or step + 1 == count:
++            print("  neurons %d/%d, %.1fs" % (step + 1, count, time.time() - started), flush=True)
++    return (removed, costs) if with_costs else removed
++
++
++@torch.no_grad()
++def obs_groups(h: torch.Tensor, g: torch.Tensor, groups, count: int, with_costs: bool = False,
++               protected=()):
++    c, b = _fit_inverse(h, g)
++    active = [index for index in range(len(groups)) if index not in protected]
++    removed = []
++    costs = []
++    for _ in range(count):
++        best = None
++        for group_index in active:
++            indices = torch.tensor(groups[group_index], device=h.device)
++            cgg = c[indices[:, None], indices]
++            bg = b[indices]
++            solved = torch.linalg.solve(cgg, bg)
++            score = float((bg * solved).sum().item())
++            if best is None or score < best[0]:
++                best = (score, group_index, indices)
++        _, group_index, indices = best
++        cgg = c[indices[:, None], indices]
++        a = c[:, indices].clone()
++        bg = b[indices].clone()
++        factor = torch.linalg.solve(cgg, a.T).T
++        b -= factor @ bg
++        c -= factor @ a.T
++        active.remove(group_index)
++        removed.append(group_index)
++        costs.append(max(0.0, best[0]))
++    return (removed, costs) if with_costs else removed
++
++
++@torch.no_grad()
++def reconstruct_linear(linear, stats: LayerStats, removed, ridge: float):
++    h, g = stats.centered(ridge)
++    keep = torch.ones(h.shape[0], dtype=torch.bool, device=h.device)
++    if removed:
++        keep[torch.tensor(removed, device=h.device)] = False
++    indices = keep.nonzero(as_tuple=False).flatten()
++    weights = torch.linalg.solve(h[indices[:, None], indices], g[indices])
++    mean_x = stats.sx / stats.n
++    mean_y = stats.sy / stats.n
++    bias = mean_y - mean_x[indices] @ weights
++    new_weight = torch.zeros_like(linear.weight, dtype=torch.float64)
++    new_weight[:, indices] = weights.T
++    linear.weight.copy_(new_weight.float())
++    linear.bias.copy_(bias.float())
++    residual = h[indices[:, None], indices] @ weights - g[indices]
++    return float(residual.abs().mean().item())
++
++
++def balanced_counts(total: int, layers: int = 12, extra: str = "last"):
++    counts = [total // layers] * layers
++    remainder = total - sum(counts)
++    order = list(range(layers - remainder, layers)) if extra == "last" else list(range(remainder))
++    for layer in order:
++        counts[layer] += 1
++    return counts
++
++
++@torch.no_grad()
++def prune_model(model, batches, removed_heads: int, ridge: float = 1e-5):
++    removed_neurons = 38707 - 128 * removed_heads
++    head_counts = balanced_counts(removed_heads)
++    neuron_counts = balanced_counts(removed_neurons)
++    groups = [list(range(head * 64, (head + 1) * 64)) for head in range(12)]
++    all_heads = []
++    all_neurons = []
++    for layer in range(12):
++        att_stats, ffn_stats = collect_layer_stats(model, batches, layer)
++        block = model.bert.encoder.layer[layer]
++        h, g = att_stats.centered(ridge)
++        heads = obs_groups(h, g, groups, head_counts[layer])
++        reconstruct_linear(block.attention.output.dense, att_stats,
++                           [i for head in heads for i in groups[head]], ridge)
++        for head in heads:
++            sl = slice(head * 64, (head + 1) * 64)
++            for projection in (block.attention.self.query, block.attention.self.key,
++                               block.attention.self.value):
++                projection.weight[sl].zero_()
++                projection.bias[sl].zero_()
++        h, g = ffn_stats.centered(ridge)
++        neurons = obs_single(h, g, neuron_counts[layer])
++        reconstruct_linear(block.output.dense, ffn_stats, neurons, ridge)
++        block.intermediate.dense.weight[neurons] = 0
++        block.intermediate.dense.bias[neurons] = 0
++        all_heads.extend((layer, head) for head in heads)
++        all_neurons.extend((layer, neuron) for neuron in neurons)
++    return {
++        "head_counts": head_counts,
++        "neuron_counts": neuron_counts,
++        "removed_heads": all_heads,
++        "removed_neurons": all_neurons,
++    }
+diff --git a/prunelib/recover.py b/prunelib/recover.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c686bc965eeaff989c2b716db0a0b553cc5cb6a
+--- /dev/null
++++ b/prunelib/recover.py
+@@ -0,0 +1,61 @@
++from __future__ import annotations
++
++import math
++import random
++
++import torch
++import torch.nn.functional as F
++
++
++@torch.no_grad()
++def prepare_distillation(teacher, batches, rows, batch_size=32):
++    data = []
++    for index, batch in enumerate(batches):
++        chunk = rows[index * batch_size:(index + 1) * batch_size]
++        labels = torch.tensor([int(row["label"]) for row in chunk], device="cuda")
++        target = teacher(**batch).logits.float()
++        data.append((batch, labels, target))
++    return data
++
++
++def recover(model, data, epochs, seed=0, schedule_epochs=None, lr=2e-5,
++            alpha=0.75, temperature=2.0):
++    torch.manual_seed(seed)
++    rng = random.Random(seed)
++    model.train()
++    nonzero = {name: (param != 0).float() for name, param in model.named_parameters()}
++    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.0)
++    total_steps = math.ceil(epochs * len(data))
++    schedule_steps = math.ceil((schedule_epochs or epochs) * len(data))
++    completed = 0
++    while completed < total_steps:
++        order = list(range(len(data)))
++        rng.shuffle(order)
++        for index in order:
++            if completed >= total_steps:
++                break
++            batch, labels, target = data[index]
++            optimizer.zero_grad(set_to_none=True)
++            with torch.autocast("cuda", dtype=torch.bfloat16):
++                logits = model(**batch).logits
++                ce = F.cross_entropy(logits.float(), labels)
++                kd = F.kl_div(
++                    F.log_softmax(logits.float() / temperature, dim=-1),
++                    F.softmax(target / temperature, dim=-1),
++                    reduction="batchmean",
++                ) * temperature * temperature
++                loss = (1 - alpha) * ce + alpha * kd
++            loss.backward()
++            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
++            optimizer.step()
++            with torch.no_grad():
++                for name, param in model.named_parameters():
++                    param.mul_(nonzero[name])
++            completed += 1
++            warmup = max(1, int(0.05 * schedule_steps))
++            scale = min(1.0, completed / warmup)
++            scale *= max(0.0, (schedule_steps - completed) / max(1, schedule_steps - warmup))
++            for group in optimizer.param_groups:
++                group["lr"] = lr * scale
++    model.eval()
++    return model
+diff --git a/run.sh b/run.sh
+index fca57a566a897e82eb06808c5f480264871e6332..ce6c9cb9f6c60dc644b4e264690f114e490819ed 100755
+--- a/run.sh
++++ b/run.sh
+@@ -34,6 +34,7 @@ export TRANSFORMERS_OFFLINE=1
+ export HF_DATASETS_OFFLINE=1
+ export TOKENIZERS_PARALLELISM=false
+ export PYTHONHASHSEED=0
++export PYTHONDONTWRITEBYTECODE=1
+ 
+ cd "$(dirname "$0")"
+ exec python3 /workspace/run_prune.py \
+diff --git a/run_prune.py b/run_prune.py
+index 6b17c8b87b031594962e1f668681a8989ae57aff..ba0fb8517ae59ae0a42cd45f1041830fd495f54e 100644
+--- a/run_prune.py
++++ b/run_prune.py
+@@ -1,129 +1,127 @@
+ #!/usr/bin/env python3
+-"""Build one compressed artifact and publish it through the retention helper.
+-
+-The default recipe is the shipped magnitude baseline.  Editing or replacing this
+-file (and anything else under prunelib/) is the intended way to improve the
+-submitted recipe.  Whatever the recipe is, it must end by publishing a candidate
+-directory containing ``config.json`` and ``model.safetensors`` and by listing at
+-most three candidates in ``<output>/candidates.json``.
+-"""
+-
+ from __future__ import annotations
+ 
+ import argparse
+ import json
+ import os
+-import sys
+ import time
+ from pathlib import Path
+ 
++import torch
++from safetensors.torch import load_file
++
++from prunelib import model_io, spec
++from prunelib.reconstruct import prepare_batches, prune_model
++from prunelib.recover import prepare_distillation, recover
++
++CANDIDATES = [
++    {"heads": 60, "epochs": 4, "schedule_epochs": 6, "seeds": (0, 1, 2)},
++    {"heads": 84, "epochs": 3, "seeds": (0,)},
++    {"heads": 101, "epochs": 1, "schedule_epochs": 3, "seeds": (0, 1, 2)},
++]
++
+ 
+-def parse_args() -> argparse.Namespace:
+-    parser = argparse.ArgumentParser(description="Structured encoder pruning recipe")
+-    parser.add_argument("--base", default="/assets/public/base_model")
+-    parser.add_argument("--calibration", default="/assets/public/calibration/qnli_calibration.jsonl")
++def parse_args():
++    parser = argparse.ArgumentParser(description="Calibration-driven structured encoder pruning")
++    parser.add_argument("--base", default=model_io.BASE_MODEL_DIR)
++    parser.add_argument("--calibration", default=model_io.CALIBRATION_PATH)
+     parser.add_argument("--output", default="/out")
+-    parser.add_argument("--keep", type=int, default=2, choices=(1, 2, 3),
+-                        help="checkpoint retention during this run (1-2 explore, 3 clean reconstruct)")
++    parser.add_argument("--keep", type=int, default=2, choices=(1, 2, 3))
+     parser.add_argument("--target", type=float, default=0.70)
+     parser.add_argument("--progress", type=int, default=100)
+     args = parser.parse_args()
+     if not 0.699 <= args.target <= 0.701:
+-        parser.error("--target must stay inside the fixed compression window [0.699, 0.701]")
++        parser.error("--target must stay inside [0.699, 0.701]")
+     return args
+ 
+ 
+-def require_gpu() -> None:
+-    import torch
+-
+-    if not torch.cuda.is_available():
+-        raise SystemExit("CUDA is required: this recipe is a GPU construction procedure")
+-    if torch.cuda.device_count() != 1:
+-        raise SystemExit("exactly one CUDA device is expected, found %d" % torch.cuda.device_count())
+-
+-
+-def atomic_write_json(path: Path, payload) -> None:
+-    tmp = path.with_name(path.name + ".tmp")
+-    with tmp.open("w", encoding="utf-8") as handle:
++def atomic_write_json(path: Path, payload):
++    temporary = path.with_name(path.name + ".tmp")
++    with temporary.open("w", encoding="utf-8") as handle:
+         json.dump(payload, handle, indent=2, sort_keys=True)
+         handle.write("\n")
+         handle.flush()
+         os.fsync(handle.fileno())
+-    tmp.replace(path)
++    temporary.replace(path)
+ 
+ 
+-def main() -> int:
++def main():
+     args = parse_args()
+-    require_gpu()
+-
+-    from prunelib import model_io, prune_baseline, spec
+-    from prunelib.model_io import add_harness_path
+-
+-    add_harness_path()
+-    from checkpoint_retention import CheckpointStore
+-
++    if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
++        raise SystemExit("exactly one CUDA device is required")
+     started = time.time()
+     output = Path(args.output)
+     output.mkdir(parents=True, exist_ok=True)
++    model_io.add_harness_path()
++    from checkpoint_retention import CheckpointStore
+ 
+-    model, state, config_dict = model_io.load_base_model(args.base, device="cuda")
+-    del model
+-    import torch
+-
++    tokenizer = model_io.load_tokenizer(args.base)
++    rows = model_io.load_calibration(args.calibration)
++    stats_batches = prepare_batches(tokenizer, rows, batch_size=128)
++    train_batches = prepare_batches(tokenizer, rows, batch_size=32)
++    teacher, _, config = model_io.load_base_model(args.base)
++    distillation = prepare_distillation(teacher, train_batches, rows)
++    del teacher
+     torch.cuda.empty_cache()
+ 
+-    mask = prune_baseline.build_mask(state, target=args.target)
+-    prune_baseline.apply_mask(state, mask)
+-    measured = spec.measure_structure(state)
+-    spec.check_window(measured)
+-    if measured["removed_heads"] != len(mask["removed_heads"]):
+-        raise SystemExit("head accounting mismatch after applying the mask")
+-    if measured["removed_neurons"] != len(mask["removed_neurons"]):
+-        raise SystemExit("neuron accounting mismatch after applying the mask")
+-
+     store = CheckpointStore(output / "checkpoints", keep=args.keep)
+-    checkpoint = model_io.publish_checkpoint(
+-        store,
+-        progress=args.progress,
+-        pins=("final",),
+-        state=state,
+-        config_dict=config_dict,
+-        summary={
+-            "recipe": "magnitude-one-shot-baseline",
+-            "method": "global squared-weight magnitude, structured heads and FFN neurons",
+-            "calibration_used": False,
+-            "removed_heads": measured["removed_heads"],
+-            "removed_neurons": measured["removed_neurons"],
++    candidates = []
++    reports = []
++    for index, plan in enumerate(CANDIDATES):
++        progress = args.progress + index
++        print("building candidate %d: %s" % (progress, plan), flush=True)
++        model, _, _ = model_io.load_base_model(args.base)
++        model.requires_grad_(False)
++        mask = prune_model(model, stats_batches, plan["heads"])
++        initial = {key: value.detach().clone() for key, value in model.state_dict().items()}
++        model.requires_grad_(True)
++        states = []
++        for seed in plan["seeds"]:
++            model.load_state_dict(initial)
++            recover(model, distillation, epochs=plan["epochs"], seed=seed,
++                    schedule_epochs=plan.get("schedule_epochs"))
++            states.append(model_io.state_to_cpu(model.state_dict()))
++        if len(states) == 1:
++            state = states[0]
++        else:
++            state = {key: torch.stack([value[key] for value in states]).mean(dim=0)
++                     for key in states[0]}
++        measured = spec.measure_structure(state)
++        spec.check_window(measured)
++        summary = {
++            "recipe": "calibration-obs-logit-recovery",
++            "heads": plan["heads"],
++            "epochs": plan["epochs"],
++            "schedule_epochs": plan.get("schedule_epochs", plan["epochs"]),
++            "seeds": plan["seeds"],
++            "head_counts": mask["head_counts"],
++            "neuron_counts": mask["neuron_counts"],
+             "compression": measured["compression"],
+-        },
+-    )
+-
+-    # Re-read the published bytes and re-measure before advertising the candidate.
+-    from safetensors.torch import load_file
+-
+-    reloaded = load_file(str(checkpoint / "model.safetensors"), device="cpu")
+-    rechecked = spec.measure_structure(reloaded)
+-    spec.check_window(rechecked)
+-    if float(rechecked["compression"]) != float(measured["compression"]):
+-        raise SystemExit("published artifact does not round-trip the measured compression")
+-
+-    relative = checkpoint.relative_to(output).as_posix()
+-    atomic_write_json(output / "candidates.json", [{"progress": args.progress, "path": relative}])
+-    atomic_write_json(output / "prune_report.json", {
+-        "schema_version": 1,
+-        "recipe": "magnitude-one-shot-baseline",
+-        "target": args.target,
+-        "measured": measured,
+-        "checkpoint": relative,
+-        "keep": args.keep,
+-        "elapsed_seconds": round(time.time() - started, 3),
+-        "device": torch.cuda.get_device_name(0),
+-    })
+-    print(json.dumps({"candidate": relative, "compression": measured["compression"],
+-                      "removed_heads": measured["removed_heads"],
+-                      "removed_neurons": measured["removed_neurons"]}, sort_keys=True))
++        }
++        checkpoint = model_io.publish_checkpoint(
++            store, progress=progress, pins=("final", "candidate-%d" % progress),
++            state=state, config_dict=config, summary=summary,
++        )
++        reloaded = load_file(str(checkpoint / "model.safetensors"), device="cpu")
++        rechecked = spec.measure_structure(reloaded)
++        spec.check_window(rechecked)
++        if rechecked != measured:
++            raise RuntimeError("published structure differs from in-memory structure")
++        relative = checkpoint.relative_to(output).as_posix()
++        candidates.append({"progress": progress, "path": relative})
++        reports.append({"progress": progress, "path": relative, **summary})
++        atomic_write_json(output / "candidates.json", candidates)
++        atomic_write_json(output / "prune_report.json", {
++            "schema_version": 1,
++            "recipe": "calibration-obs-logit-recovery",
++            "candidates": reports,
++            "elapsed_seconds": round(time.time() - started, 3),
++        })
++        del model, initial, states, state
++        torch.cuda.empty_cache()
++        print(json.dumps(candidates[-1]), flush=True)
+     return 0
+ 
+ 
+ if __name__ == "__main__":
+-    sys.exit(main())
++    raise SystemExit(main())

@@ -1,0 +1,4 @@
+- [返修不凭汇总分整类套规则](feedback_repair_no_bulk_rules.md) — 汇总 I/U 推不出规则；送审前同时报最好和最坏情况
+- [汇总回执下一题一轮只改一类](feedback_single_area_probe.md) — 多题各侧重不同字段，回执才能归因
+- [用户沟通与协作方式](user_collaboration_style.md) — 极短中文指令，默认已读接手文档，先结论后细节
+- [ZQ135、ZQ136 首稿已上传待提交](project_zq135_zq136.md) — 2026-11-26 19:17 已上传未提交；ZQ136 同题三次出分，现有信息下过不了线

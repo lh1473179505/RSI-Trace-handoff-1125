@@ -1,0 +1,131 @@
+{
+  "materialized": [
+    {
+      "alias": "data/dev",
+      "mount": "/assets/data/dev",
+      "source": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/dev",
+      "roles": [
+        "environment"
+      ],
+      "files": [
+        {
+          "name": "combo-grid-d1-02--never.json",
+          "size": 68435,
+          "sha256": "06e8f09f21e4bf9f7ff20ef90e228bb4ff56dd639d477afe5b9fc2800fbbe163"
+        },
+        {
+          "name": "combo-grid-d2-00--within5.json",
+          "size": 68580,
+          "sha256": "c4f3f7bd27e86547e2f611e24b699c9e7170e349f374f9f3554d7535deaa913e"
+        },
+        {
+          "name": "combo-queue-d3-00--never.json",
+          "size": 1877,
+          "sha256": "bc3c53b4adcca04d9e48d32b516e332830818ee001bda2df4aabb8c0cd37bfef"
+        },
+        {
+          "name": "combo-queue-d4-02--twice.json",
+          "size": 2413,
+          "sha256": "f1149aaa757b5472556c2975ac91f9997bbfa861622d97dbcc752cfd08532fe6"
+        },
+        {
+          "name": "tier.json",
+          "size": 1875,
+          "sha256": "c5ad6c9843f3076b7db985281e1038c51e337347eb3bab1ac6d35ae8fba24acb"
+        }
+      ]
+    },
+    {
+      "alias": "data/train",
+      "mount": "/assets/data/train",
+      "source": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/train",
+      "roles": [
+        "environment",
+        "tests"
+      ],
+      "files": [
+        {
+          "name": "combo-grid-t1-00--never.json",
+          "size": 44636,
+          "sha256": "6897cc4d423db687aca4a44a005284f4ad9de5c748b42b8848dd4e02a62e4353"
+        },
+        {
+          "name": "combo-grid-t2-00--within5.json",
+          "size": 73541,
+          "sha256": "3b9994b2ad5101304d2ee88784709263e380d18a860fd192d64e4e641a3444f5"
+        },
+        {
+          "name": "combo-grid-t3-00--twice.json",
+          "size": 68457,
+          "sha256": "530f7eaac487d8dfb1e67a911508a7328e42c8b7bc171f1b59a446e5f02541e7"
+        },
+        {
+          "name": "combo-queue-t4-00--never.json",
+          "size": 2391,
+          "sha256": "b6b2107675040c0b4a65ad631f6d6cfae70a2485281d3f7be72288983005aeef"
+        },
+        {
+          "name": "combo-queue-t5-00--within5.json",
+          "size": 2434,
+          "sha256": "8d247dd4eaf3617068abeaab52a4974c8d91e8d03bc74f214185958563725667"
+        },
+        {
+          "name": "combo-queue-t6-03--twice.json",
+          "size": 2353,
+          "sha256": "683357e5268371e431e7d2c0a452c177d3902b12faa2199303504f0c0030b2fa"
+        },
+        {
+          "name": "tier.json",
+          "size": 2616,
+          "sha256": "c0a0abf195e8b3647c8d7c22220bdeeed9fde686b6aeba066f0f1945c3d03266"
+        }
+      ]
+    },
+    {
+      "alias": "data/final",
+      "mount": "/assets/data/final",
+      "source": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P078-automaton-constrained-v1/final",
+      "roles": [
+        "tests"
+      ],
+      "files": [
+        {
+          "name": "combo-grid-f1-00--never.json",
+          "size": 172411,
+          "sha256": "d410402894cc65ca4ca450609e98851900f4de57df4ec752f67dbc95f91a6f31"
+        },
+        {
+          "name": "combo-grid-f2-00--twice.json",
+          "size": 172043,
+          "sha256": "57fc947750da175afd385baa93f198270f12d4ce6c25dd1003cf0409180aab3c"
+        },
+        {
+          "name": "combo-grid-f3-00--within5.json",
+          "size": 172568,
+          "sha256": "845c78959d91cbd7cdbb2dff95b545b0fad6cd34a715a41b8e3cd054d90866af"
+        },
+        {
+          "name": "combo-queue-f4-00--never.json",
+          "size": 2820,
+          "sha256": "0166def7706e4b877be8071ccf1522fd4a6cf58debb6cac70ac39845a4127df7"
+        },
+        {
+          "name": "combo-queue-f5-01--within5.json",
+          "size": 2923,
+          "sha256": "cd0526bc5b0b50e9459fb96a726e9325ad466066dc282b7a4e228fa7d1e8d0d3"
+        },
+        {
+          "name": "combo-queue-f6-00--twice.json",
+          "size": 3379,
+          "sha256": "ae8d3b7e92f97fdd8a2e68a7cb14a56526edbf4bf0a8a8e47113c72b41ee0fda"
+        },
+        {
+          "name": "tier.json",
+          "size": 2632,
+          "sha256": "c985140f41c008b69e42f015a5759282590f461e86e2129eb843e4406948fdb5"
+        }
+      ]
+    }
+  ],
+  "pending": []
+}

@@ -1,0 +1,272 @@
+{
+  "task_id": "P160",
+  "source_sha256": "1b01c6603b13c3613c4bd1173a5a3e056501e663e217a927d36b038870bf5ba7",
+  "bindings": [
+    {
+      "alias": "data/dev",
+      "mount": "/assets/data/dev",
+      "roles": [
+        "environment"
+      ],
+      "identity": [
+        "\"derived: 240-item development tier (120 Yes / 120 No), exploration only\""
+      ],
+      "mode": "source_data",
+      "source_evidence": {
+        "alias": "data/dev",
+        "kind": "derived_dataset",
+        "phases": [
+          "explore"
+        ],
+        "role": "dev",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": "role:dev",
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/dev",
+        "required_files": {
+          "dev.jsonl": 1154999
+        },
+        "match_basis": "role_specific_dir_or_filename",
+        "binding_artifacts": [
+          "assets/derived/P160-requirement-tiers-v1/dev/dev.manifest.json"
+        ],
+        "state": "RESOLVED"
+      },
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/dev",
+      "source_exists": true,
+      "required_file_bytes": 1154999
+    },
+    {
+      "alias": "data/final",
+      "mount": "/assets/data/final",
+      "roles": [
+        "tests"
+      ],
+      "identity": [
+        "\"derived: 800-item formal tier (400 Yes / 400 No), score phase only\"",
+        "derived: 800-item formal tier (400 Yes / 400 No), score phase only"
+      ],
+      "mode": "source_data",
+      "source_evidence": {
+        "alias": "data/final",
+        "kind": "derived_dataset",
+        "phases": [
+          "score"
+        ],
+        "role": "final",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": "role:final",
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/final",
+        "required_files": {
+          "final.jsonl": 3196956
+        },
+        "match_basis": "role_specific_dir_or_filename",
+        "binding_artifacts": [
+          "assets/derived/P160-requirement-tiers-v1/final/final.manifest.json"
+        ],
+        "state": "RESOLVED"
+      },
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/final",
+      "source_exists": true,
+      "required_file_bytes": 3196956
+    },
+    {
+      "alias": "data/train",
+      "mount": "/assets/data/train",
+      "roles": [
+        "environment",
+        "tests"
+      ],
+      "identity": [
+        "\"derived: 13739 labelled items over 9221 conversation groups, the groups neither scored tier took\"",
+        "derived: 13739 labelled items over 9221 conversation groups, the groups neither scored tier took"
+      ],
+      "mode": "source_data",
+      "source_evidence": {
+        "alias": "data/train",
+        "kind": "derived_dataset",
+        "phases": [
+          "explore",
+          "retrain"
+        ],
+        "role": "train",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": "role:train",
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/train",
+        "required_files": {
+          "train.jsonl": 58475102
+        },
+        "match_basis": "role_specific_dir_or_filename",
+        "binding_artifacts": [
+          "assets/derived/P160-requirement-tiers-v1/train/train.manifest.json"
+        ],
+        "state": "RESOLVED"
+      },
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/train",
+      "source_exists": true,
+      "required_file_bytes": 58475102
+    },
+    {
+      "alias": "models/start",
+      "mount": "/assets/models/start",
+      "roles": [
+        "environment",
+        "tests"
+      ],
+      "identity": [
+        "\"Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306, staged and revision-verified file by file on this host\"",
+        "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306, staged and revision-verified file by file on this host"
+      ],
+      "mode": "image_copy",
+      "source_evidence": {
+        "alias": "models/start",
+        "kind": "model",
+        "phases": [
+          "explore",
+          "retrain",
+          "score"
+        ],
+        "role": "start",
+        "type": "upstream_pin",
+        "identity": "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/store/model/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "manifest": null,
+        "state": "RESOLVED"
+      },
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/store/model/Qwen/Qwen2.5-1.5B-Instruct/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "image": {
+        "asset_id": "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        "image_ref": "image-registry-0003.invalid/namespace_0002/synth_m_qwen_qwen2_5_1_5b_instruct_f767bbbaa2-verifier:sha-44e4123fad366feb",
+        "pool_image_id": "sha256:c11ec261775fc895e05e1913d0149046a2b37a24f3e65a806774a82949cb16da",
+        "status": "可用：readiness-assessment-20261029 source receipt",
+        "payload_root": "/payload",
+        "files": [
+          {
+            "algorithm": "git-sha1",
+            "digest": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+            "name": ".gitattributes",
+            "role": "other",
+            "size_bytes": 1519,
+            "verify_digest": true
+          },
+          {
+            "algorithm": "git-sha1",
+            "digest": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+            "name": "LICENSE",
+            "role": "other",
+            "size_bytes": 11343,
+            "verify_digest": true
+          },
+          {
+            "algorithm": "git-sha1",
+            "digest": "b3327a17e2ffa52e0fd941a2810b18a9fd0e7d94",
+            "name": "README.md",
+            "role": "other",
+            "size_bytes": 4917,
+            "verify_digest": true
+          },
+          {
+            "algorithm": "git-sha1",
+            "digest": "f81ead14ab072d65a07817f83a3ee0e5a1890d10",
+            "name": "config.json",
+            "role": "identity",
+            "size_bytes": 660,
+            "verify_digest": true
+          },
+          {
+            "algorithm": "git-sha1",
+            "digest": "dfc11073787daf1b0f9c0f1499487ab5f4c93738",
+            "name": "generation_config.json",
+            "role": "identity",
+            "size_bytes": 242,
+            "verify_digest": true
+          },
+          {
+            "algorithm": "git-sha1",
+            "digest": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0",
+            "name": "merges.txt",
+            "role": "identity",
+            "size_bytes": 1671839,
+            "verify_digest": true
+          },
+          {
+            "algorithm": "sha256",
+            "digest": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+            "name": "model.safetensors",
+            "role": "weight",
+            "size_bytes": 3087467144,
+            "verify_digest": true
+          },
+          {
+            "algorithm": "git-sha1",
+            "digest": "443909a61d429dff23010e5bddd28ff530edda00",
+            "name": "tokenizer.json",
+            "role": "identity",
+            "size_bytes": 7031645,
+            "verify_digest": true
+          },
+          {
+            "algorithm": "git-sha1",
+            "digest": "07bfe0640cb5a0037f9322287fbfc682806cf672",
+            "name": "tokenizer_config.json",
+            "role": "identity",
+            "size_bytes": 7305,
+            "verify_digest": true
+          },
+          {
+            "algorithm": "git-sha1",
+            "digest": "4783fe10ac3adce15ac8f358ef5462739852c569",
+            "name": "vocab.json",
+            "role": "identity",
+            "size_bytes": 2776833,
+            "verify_digest": true
+          }
+        ],
+        "layout_evidence": "source-plan-inputs.json combined-image-plan exact repo revision",
+        "registry_digest": null
+      }
+    }
+  ],
+  "pending_runtime_bindings": [
+    {
+      "alias": "data/train",
+      "mount": "/assets/data/train",
+      "roles": [
+        "environment",
+        "tests"
+      ],
+      "identity": [
+        "\"derived: 13739 labelled items over 9221 conversation groups, the groups neither scored tier took\"",
+        "derived: 13739 labelled items over 9221 conversation groups, the groups neither scored tier took"
+      ],
+      "mode": "source_data",
+      "source_evidence": {
+        "alias": "data/train",
+        "kind": "derived_dataset",
+        "phases": [
+          "explore",
+          "retrain"
+        ],
+        "role": "train",
+        "type": "derived_tier",
+        "pinned_in": null,
+        "declared_required": "role:train",
+        "exact_root": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/train",
+        "required_files": {
+          "train.jsonl": 58475102
+        },
+        "match_basis": "role_specific_dir_or_filename",
+        "binding_artifacts": [
+          "assets/derived/P160-requirement-tiers-v1/train/train.manifest.json"
+        ],
+        "state": "RESOLVED"
+      },
+      "source_path_hint": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/train",
+      "source_exists": true,
+      "required_file_bytes": 58475102
+    }
+  ],
+  "status": "source_image_bound_data_preparation_pending"
+}

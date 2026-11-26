@@ -1,0 +1,14 @@
+{
+  "source_type": "existing_harbor",
+  "declarations": {
+    "models/start": "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306, staged and revision-verified file by file on this host",
+    "data/source_snapshot": "nvidia/HelpSteer3@f6d145777bcbde96137596340fab89793acd1031, staged and revision-verified, not mounted",
+    "data/train": "derived: 13739 labelled items over 9221 conversation groups, the groups neither scored tier took",
+    "data/dev": "derived: 240-item development tier (120 Yes / 120 No), exploration only",
+    "data/final": "derived: 800-item formal tier (400 Yes / 400 No), score phase only",
+    "_note": "The values above are verbatim records from the source package, so any file path they mention (an assets lock, a source contract, a build report) refers to that read-only package, NOT to this task directory. Nothing in this directory depends on those paths at build or run time."
+  },
+  "verified": false,
+  "image_reuse_plan": null,
+  "notice": "Copied declarations only; not a materialization/checksum/build receipt"
+}

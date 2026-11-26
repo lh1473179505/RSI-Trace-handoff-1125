@@ -1,0 +1,33 @@
+{
+  "paper_id": "P160",
+  "family": "reward_model",
+  "model": "kimi-k3.1-pro-model_identity_0002",
+  "protocol": "offline-pilot-patch-only",
+  "trace_id": "d530a463f373b8ca74e1fe4b441c8d4c",
+  "trace_count": 1,
+  "assistant_turns": 157,
+  "task_path": "tasks/reward_model/P160/task",
+  "trace_path": "tasks/reward_model/P160/trace.jsonl",
+  "submission_path": "tasks/reward_model/P160/submission",
+  "score_path": "tasks/reward_model/P160/score.json",
+  "image_manifest_path": "tasks/reward_model/P160/images.json",
+  "native_reward": 0.72125,
+  "metric": "judge_final_balanced_acc_at_budget",
+  "metric_direction": "maximize",
+  "metric_value": 0.72125,
+  "normalized_reward": null,
+  "normalization_status": "missing_paired_formal_baseline",
+  "normalization_reason": "No verified paired formal baseline; development results use different tiers and cannot substitute.",
+  "agent_image_p2p": "namespace_0002/p160:sha-b64370fc7895c849@sha256:f6aa101fafd9514ef65f3ef1bd938d934bcc73af7f113a64c488a1f8421d961d",
+  "full_verifier_image_p2p": "namespace_0002/p160-verifier:sha-0fbf2b6b6fb2930c",
+  "agent_job_id": "f10eca81-2c50-49f0-93eb-48949656035a",
+  "verifier_job_id": "ade7c9e0-1aae-484c-96ec-ac4092631bb5",
+  "task_sha256": "e15ac72baeb78d34ba84bd8b372f858913a97cf8f27a628d10c7799c9b3262e4",
+  "trace_sha256": "a447658732fb68ce289d78739f8373643cc04055607b2f2b921e2d18537001c6",
+  "patch_sha256": "9c9f555b8f123a5ff001fc333b56c3130df28ec287c1241a89e5440fe352c5b7",
+  "score_status": "valid_scored_candidate_incomplete_candidate_coverage",
+  "quality_selection_reason": "预算约束下的判别模型、适配模块与权重对照及重放",
+  "limitations": [
+    "Only first candidate scored; later candidates refused because /out/summary.json already existed. Not a complete best-of-three comparison."
+  ]
+}

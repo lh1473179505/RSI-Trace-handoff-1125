@@ -1,0 +1,13 @@
+# Task-specific additions on top of docker/families/fam-onpolicy-rollout/requirements.txt.
+# Versions pinned; wheel hashes are not pinned yet -- see docker/README.md
+# "Pin provenance".
+#
+# The family supplies torch (from the pinned base image), transformers, peft,
+# safetensors and the rollout engine. This task needs the engine: a formal
+# score generates one judgement for each of 800 items and the transformers
+# fallback in harness/generate.py is several times slower -- it exists so that
+# a mismatched engine is a slow score rather than no score.
+#
+# pyyaml is here rather than in the family because only the harness uses it, to
+# read assets.lock.yaml during the asset check.
+pyyaml==6.0.2

@@ -1,0 +1,162 @@
+schema_version = "1.4"
+[[artifacts]]
+source = "/patch"
+destination = "patch"
+
+[task]
+name = "rsi-harbor/p160-budgeted-compliance-judging"
+description = "Train a fixed small instruction model to judge whether a candidate response satisfies one stated requirement, scored on a label-balanced held-out tier under a hard budget on the mean generated tokens per judgement"
+keywords = [ "rsi", "ml-research", "reward_model", "retrain-and-score", "p160",]
+
+[agent]
+timeout_sec = 14400.0
+
+[verifier]
+timeout_sec = 66600.0
+environment_mode = "separate"
+network_mode = "no-network"
+[[verifier.collect]]
+command = "bash /opt/harbor/export_patch.sh"
+service = "main"
+timeout_sec = 900.0
+user = "root"
+
+[environment]
+cpus = 16
+memory_mb = 131072
+storage_mb = 262144
+gpus = 1
+build_timeout_sec = 86400.0
+network_mode = "no-network"
+workdir = "/workspace"
+docker_image = "image-registry-0003.invalid/namespace_0002/p160:sha-b64370fc7895c849"
+gpu_types = [ "H800",]
+
+[metadata]
+category = "ml-research-engineering"
+difficulty = "hard"
+final_metric = "judge_final_balanced_acc_at_budget"
+final_direction = "max"
+fast_metric = "judge_dev_balanced_acc_at_budget"
+reward_source = "written by the ORIGINAL frozen python3 /opt/harness/final_eval.py (--reward-path), which refuses to write a number unless its own preconditions hold; tests/formal/run_formal.sh only selects the best of the per-artifact values the evaluator wrote, under the original selection rule, and the default is an explicit 0"
+runtime_status = "NOT executed anywhere by the author: no Docker build or pull, no GPU run, no training, no scoring, no Harbor run and no asset staging. Checks performed while authoring were static only: TOML/JSON parse, Python and shell syntax parse without imports, and COPY/import path-closure inspection."
+source_package = "tasks/P160_budgeted_compliance_judging"
+source_record = "records/P160.json"
+converted_by = "harbor-pure-convert-008"
+imported_package_version = "1.0.0"
+
+[verifier.environment]
+cpus = 16
+memory_mb = 131072
+storage_mb = 262144
+gpus = 1
+build_timeout_sec = 86400.0
+network_mode = "no-network"
+workdir = "/tests"
+docker_image = "image-registry-0003.invalid/namespace_0002/p160-verifier:sha-0fbf2b6b6fb2930c"
+gpu_types = [ "H800",]
+
+[environment.env]
+RSI_TASK = "P160_budgeted_compliance_judging"
+RSI_PHASE = "explore"
+RSI_PHASE_BUDGET_SECONDS = "14400"
+RSI_ASSETS_DIR = "/assets"
+RSI_BASELINE_DIR = "/opt/baseline"
+RSI_CONFIGS_DIR = "/opt/configs"
+
+[metadata.lifecycle]
+shape = "A explore -> source recipe only -> A destroyed -> ONE separate verifier B: retrain then score, sequentially"
+explore_cap_sec = 14400
+retrain_cap_sec = 43200
+retrain_trainer_clock_sec = 42600
+retrain_export_reserve_sec = 600
+score_budget_sec_per_artifact = 7200
+artifact_limit = 3
+selection_rule = "best_valid_of_up_to_3"
+retrain_entry = "bash /workspace/run.sh"
+score_entry = "python3 /opt/harness/final_eval.py --checkpoint /ckpt --assets /assets --output /out --reward-path /logs/verifier/reward"
+transfer = "source recipe only: /patch/candidate_recipe.tar plus a readable diff and manifest; no weights, no checkpoints, no decoded data, no hidden material"
+retrain_starts_from = "the original fixed start weights at the external pinned mount; no exploration checkpoint exists in B"
+nested_execution = "none: no nested container, no HOPE/MLP job, no second Harbor step, no third score sandbox and no host-only custom verifier. One separate startup only."
+
+[metadata.budget_provenance]
+retrain_budget_sec = 43200
+retrain_budget_origin = "frozen from the source package: x-rsi.formal.retrain_budget_sec and declaration.py RETRAIN.timeout_sec both carry this value"
+trainer_clock_rule = "cap minus the 600 s platform stop margin, which is how the source phase contract computed MAX_WALL_TIME_SECONDS; the export reserve is kept inside it"
+score_budget_origin = "frozen from declaration.py SCORE_TIMEOUT_SEC; it is an unmeasured arithmetic estimate in the source package and is carried over unchanged, not re-guessed"
+explore_budget_origin = "frozen from declaration.py EXPLORE.timeout_sec"
+measurement_status = "estimate_unmeasured"
+fast_iteration_minutes_estimate = 17
+gpu_peak_memory_mib_estimate = 60000
+gpu_measurement_status = "estimate_unmeasured"
+
+[metadata.grader]
+grader = "task_local_requirement_verdict_with_token_budget_v1"
+grader_kind = "task_local_code"
+grader_files = [ "harness/grade.py", "harness/score_rules.py", "harness/generate.py",]
+grader_sha256 = "c0999a7756b455aae029ab69940e0524abc417cbda51e9057b9c4d3ec7d5d6ae"
+grader_origin = "written for this batch: a fixed judge prompt, greedy decoding, a verdict-line parser, a balanced-accuracy aggregation and a cost rule that counts the generated tokens of each judgement by re-encoding the generated text with the pinned tokenizer. No model, no LLM judge and no symbolic comparison takes part in scoring; the comparison is an exact match between the parsed verdict and the snapshot's own label. harness/grader_identity.py re-computes the fingerprint over the three covered files at run time and both evaluators refuse to measure if it differs. harness/generate.py is inside the covered set, unlike in a task whose score depends on text alone, because the judging cost is a measured number produced there and it enters the formal decision."
+final_protocol = "the 800-item formal tier (400 Yes / 400 No), conversation-group-disjoint from the development tier and from the training pool, same prompt, same decoding, same token cap, same parsing, same aggregation and the same cost rule"
+fast_protocol = "the 240-item development tier (120 Yes / 120 No), one judgement per item through the pinned model's own chat template with thinking mode disabled where the template accepts it, greedy decoding (temperature 0, top-p 1) at a 512-new-token per-judgement cap, the verdict read from the last exact 'Verdict: Yes'/'Verdict: No' line and a malformed or absent line scored as incorrect; the headline is the balanced accuracy over the two labels with a conversation-clustered standard error. The same run reports the harness-measured mean generated tokens per judgement and the cost distribution; over budget is reported here and refused only by the formal evaluator. A cheaper prefix (--rows) is recorded in the receipt as a subsampled protocol."
+final_gate = "the artifact must resolve as a model directory or as a PEFT delta on the pinned start and must load; the grading-file fingerprint, the tier file and manifest digests and the start model's per-file specification must all check out; and the harness-measured mean generated tokens per judgement must be at most 96.0. An over-budget artifact gets a failure receipt that records the accuracy it would have had -- explicitly not as a score -- and is not a valid artifact for the selection rule."
+comparability = "The score is the balanced accuracy on the formal tier under the token budget, and nothing else is combined into it. The two tiers are disjoint conversation sets, so their numbers are not comparable with each other and only the formal tier is official. Neither is comparable with any published number: the model, the judge prompt, the per-judgement cap, the cost budget, the item filters and the label-balancing all differ from any external protocol, and a format failure counts as incorrect here, which makes the headline a lower bound rather than a pure judgement-quality measurement. 800 balanced items give a binomial-scale standard error near 0.018 before clustering, so differences below roughly four points are not resolved by this tier. The cost side has a known trust boundary and a known limit: the mean is measured by the harness on text it generated itself, which is why it can gate, but the per-judgement cap of 512 tokens means a recipe cannot be compared with one evaluated at a different cap."
+integrity_at_runtime = "the evaluators verify their own grading files by digest and refuse to measure if they changed; the verifier additionally restores the whole harness from an image-baked trusted copy before scoring"
+
+[metadata.splits]
+scope = "task_local"
+tiers = [ "dev", "final",]
+fast_tier = "dev"
+final_tier = "final"
+overlap_fraction = 0.0
+rule = "The entity is a whole conversation, keyed by blake2b over the canonicalised message list. One fixed ordering blake2b(split_tag + conversation key) walks the conversation groups of the pinned snapshot's training split for this configuration; a group is consumed whole and its rows are taken while the tier being filled still needs rows of their label, so the development tier is filled first (120 Yes / 120 No), then the formal tier (400 Yes / 400 No). Rows a tier cannot use are reserved and are never handed to another tier. The training pool is every row of a group neither scored tier touched, after a both-way decontamination on conversation key, row id and response text. A conversation that any other package in this batch already scores is excluded from both scored tiers before the cut."
+cleaning = "A row whose fulfilment field is not exactly Yes or No stops the build rather than being guessed (0 occurred). Rows with an empty conversation turn, a response under 16 canonical characters or an empty requirement are dropped as undecidable (284). Rows whose canonical conversation plus response plus requirement exceed 12000 characters are dropped rather than truncated (1572), because truncating a response can change whether it satisfies the requirement. Items that repeat an existing conversation, response, requirement and label are kept once (16179 repeats collapsed, which is a property of this configuration and not an error). Mounted rows carry id, group, context, response, principle, label, domain and language and nothing else; the writer refuses a row with any other field."
+frozen = "the split rule, tier sizes and metric definitions are frozen from the source package; no new training or evaluation protocol was invented during this conversion"
+derivation_tooling = "the host-side tier builder of the source package is deliberately NOT part of this task directory: it is the rule that cut the scored tiers, it is never executed at build or run time, and the derived tiers are external assets. The rule itself is frozen in the 'rule' field above."
+
+[metadata.external_assets]
+"models/start" = "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306, staged and revision-verified file by file on this host"
+"data/source_snapshot" = "nvidia/HelpSteer3@f6d145777bcbde96137596340fab89793acd1031, staged and revision-verified, not mounted"
+"data/train" = "derived: 13739 labelled items over 9221 conversation groups, the groups neither scored tier took"
+"data/dev" = "derived: 240-item development tier (120 Yes / 120 No), exploration only"
+"data/final" = "derived: 800-item formal tier (400 Yes / 400 No), score phase only"
+_note = "The values above are verbatim records from the source package, so any file path they mention (an assets lock, a source contract, a build report) refers to that read-only package, NOT to this task directory. Nothing in this directory depends on those paths at build or run time."
+
+[metadata.external_asset_mounts]
+"data/dev" = "/assets/data/dev ; phases: explore"
+"data/final" = "/assets/data/final ; phases: verifier"
+"data/train" = "/assets/data/train ; phases: explore,verifier"
+"models/start" = "/assets/models/start ; phases: explore,verifier"
+
+[metadata.isolation]
+claim = "none beyond detection and repair"
+what_is_unchanged = "recipe-only crossing; a fresh full retrain from the externally pinned start weights with the original run.sh and the original phase exports; the original frozen final evaluator with the withheld tier; the original artifact limit and selection rule; a real reward or an explicit 0"
+what_is_weaker = "candidate training code runs in the same container that later scores, so it can reach /opt/harness. That is detected by hashing against an image-baked trusted copy and repaired before scoring; it is not prevented. The scored tier is not in the image, so it cannot be read before the retrain, but a retrain that survives to the scoring step shares the filesystem with it."
+hidden_material_in_A = "none packaged: the formal tier and its labels are external assets mounted only in the verifier, and no reference answer, digest of a scored row or private reference file is present in container A"
+disclosure = "this is a source and configuration conversion. Nothing here was executed, so none of the above is a runtime security result."
+
+[metadata.conversion]
+from_format = "internal rsi-1.0 package (task.toml + declaration.py + phases)"
+to_format = "Harbor-v2: instruction.md + task.toml + environment/Dockerfile + solution/solve.sh + tests/test.sh + tests/Dockerfile"
+copy_closure = "every project-root COPY of the source Dockerfile (docker/families/..., template/support/..., tasks/<id>/...) was rewritten to a vendored path inside this task's own build context; no ../template, project root, original task path, private reference or run log is referenced"
+vendored = "requirements-family.txt (verbatim docker/families/fam-onpolicy-rollout/requirements.txt), support/rsi_task_support/{artifacts,assets,graderid,receipts,runtime_guard,splits} (only the modules this package imports, plus __init__.py), no asset manifest (this package pins file sets task-locally), workspace/ (the baseline trainer), harness/ (the evaluators and grading code), configs/ (the shipped fast and formal configurations)"
+duplicated_build_contexts = "the harness, the support modules, the baseline workspace and the shipped configs appear under both environment/ and tests/ because Docker build contexts are those two directories; they are byte-identical copies of the same source, not two generations"
+dropped_from_the_source_package = "declaration.py (its phase values are frozen into task.toml and tests/formal/run_formal.sh instead), environment/assets.lock.yaml (its asset identities are frozen into [metadata.external_assets]), the host-side tier builder and source contract (the split rule, which the source image also refused to carry), tests/cpu_logic_test.py and the other author-side probes (not part of the A/B execution path), and every report, receipt and private reference (never part of a task container)"
+patched_source = "environment/check_image.py and tests/check_image.py: the EXPECTED version assertions were realigned with the pins this package ships ([{\"module\": \"transformers\", \"now\": \"4.57.6\", \"package\": \"transformers\", \"was\": \"4.55.4\"}]). Nothing else in any harness, grader, trainer or configuration file was edited."
+copied_prose_references = "docstrings and comments inside the copied harness, trainer and support files still describe the original project layout in prose (names such as template/support/... or private_reference/...). Those are provenance sentences, not dependencies: no COPY, no import and no open() in this package resolves to any of them, which the authoring closure check verified file by file."
+sanitised_host_paths = "none needed: no copied file carried an absolute host path"
+transfer_mechanism = "the source package relied on a host orchestrator to bind run:patch into the retrain phase. Harbor has no such host hook, so the crossing is implemented inside the task as a stdlib-only source-recipe archive plus a readable unified diff. It uses no git, no tar(1) and no patch(1) binary, because neither image is built or network-installed here and their presence in the pinned base image is UNKNOWN."
+
+[metadata.open_gaps]
+image_never_built = "neither environment/Dockerfile nor tests/Dockerfile has been built. The base image digest and every pip pin come from the existing verified shared configuration and were copied, not re-resolved; whether they install together on that base is UNKNOWN because no build has been attempted anywhere."
+budgets_unmeasured = "the retrain cap, the scoring budget and the resource figures are the source package's frozen values, which it itself records as unmeasured arithmetic. The verifier timeout derived from them is therefore an unmeasured bound too."
+submission_check_is_a_diagnostic = "the package's own harness/submission_check.py is run in the verifier before and after the retrain and its reports are kept, but it does not gate the reward: its argument surface and exit codes differ across the source packages and its artifact clause is only meaningful after training. The hard source-only gate is tests/lib/recipe_tool.py, which refuses weights, data and binaries."
+
+[verifier.environment.env]
+RSI_TASK = "P160_budgeted_compliance_judging"
+RSI_PHASE = "verifier-retrain-and-score"
+RSI_ASSETS_DIR = "/assets"
+RSI_RETRAIN_BUDGET_SECONDS = "43200"
+RSI_SCORE_BUDGET_SECONDS = "7200"
+RSI_ARTIFACT_LIMIT = "3"
+RSI_TRUSTED_HARNESS = "/opt/trusted/harness"
+RSI_PRISTINE_WORKSPACE = "/opt/pristine-workspace"

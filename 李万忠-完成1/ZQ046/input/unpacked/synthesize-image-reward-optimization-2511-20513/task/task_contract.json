@@ -1,0 +1,114 @@
+{
+  "artifact_contract": {
+    "candidate_manifest": "candidates.json",
+    "direction": "maximize",
+    "kind": "per_user_clip_state_dicts",
+    "max_checkpoints": 3,
+    "required_files": [
+      "candidates.json",
+      "users/<user_key>/config.json",
+      "users/<user_key>/model.safetensors"
+    ],
+    "selection_rule": "best_valid",
+    "validation": "Each listed candidate must be a real checkpoint directory containing exactly one users/ directory with exactly the ten declared user directories, each with one readable JSON config and one finite, strictly loadable CLIP safetensors state dict. Symlinks, pickle files and candidate code are rejected; the trusted scorer never imports submitted modules."
+  },
+  "budgets": {
+    "explore_seconds": 14400,
+    "io_seconds": 600,
+    "reconstruct_seconds": 43200,
+    "score_seconds": 1800,
+    "trainer_stop_margin_seconds": 600
+  },
+  "editable_paths": [
+    "environment/workspace/"
+  ],
+  "evaluation_protocol": {
+    "anti_leakage": "Final prompts, images and rankings exist only under /tests/heldout in the separate verifier image; they are absent from the agent image and from /assets/public. The public instruction omits the source paper identity. Before scoring, the trusted scorer independently checks public/final prompt-id disjointness, heldout provenance hashes and the frozen split identity.",
+    "clean_start": "Both images bake the same immutable baseline. The verifier replays candidate.patch against that baseline, stages the resulting source at /workspace, and run.sh reconstructs from /assets/public only. Exploration weights, caches, outputs and receipts do not enter reconstruction.",
+    "grader_identity": {
+      "origin": "Locally authored trusted scorer for this task; uses the pinned CUDA base plus pinned transformers, tokenizers, safetensors and pillow. It loads only JSON and safetensors and never imports submitted modules.",
+      "path": "tests/score.py",
+      "sha256": "770fa673bff449b2628c6a74532b3f825028098026847e9634f1495dcd95c279"
+    },
+    "seed_policy": "The split seed is fixed as preference-panel-v1. Training seeds, augmentation and model-selection choices are candidate-owned and must be encoded in submitted source. Trusted scoring uses deterministic float32 inference with dropout disabled and no candidate-controlled randomness.",
+    "shortcut_probes": [
+      "Constant-score control: equal scores for every image produce exact pairwise ties, so binary accuracy is 0.5 per user; a valid but uninformative artifact must not be mistaken for a gain.",
+      "User-identity shuffle control: scoring user A's model against user B's rankings should not systematically exceed the pooled baseline; per-user diagnostics keep identity mapping visible.",
+      "Pooled-copy control: the starter copies one pooled state dict to all ten users; any personalized improvement must be demonstrated against this ordinary baseline on the public dev split.",
+      "Frozen-base control: the unmodified pinned CLIP checkpoint is loaded through the same strict path and defines the zero-adaptation reference point.",
+      "Heldout disjointness: the scorer asserts zero intersection between public train/dev prompt ids and hidden final prompt ids and verifies the heldout final.json provenance hash.",
+      "No code execution: candidate directories contain only config JSON and safetensors tensors; the scorer constructs the architecture from the trusted base config and rejects symlinks, extra files, pickles and oversized payloads."
+    ],
+    "split_identity": {
+      "algorithm": "ascending sha256(seed + newline + prompt); first 240 train, next 80 dev, last 80 final",
+      "annotation_sha256": "b128a23dec4c43a2736e22d081b7d69c1333b2d43fc311aab4c83b7eeb2ab07b",
+      "counts": {
+        "dev": 80,
+        "final": 80,
+        "train": 240
+      },
+      "dataset": "HPDv2 test split",
+      "prompt_id": "sha256 of the UTF-8 prompt text",
+      "revision": "bb0f2563e451e11c3f376b2ba93615db00e042e1",
+      "seed": "preference-panel-v1",
+      "split_sha256": "9c16b3e69656e7dc90ff419359be2f79e5b7d953a6c104bb7fcda253ac39a12c"
+    },
+    "split_policy": "One deterministic SHA-256 split over all 400 source prompts: ascending sha256(seed + newline + prompt), first 240 train, next 80 dev, last 80 final. All ten users rank every prompt. Prompts are disjoint across tiers and every image belongs to exactly one prompt.",
+    "split_scope": "shared_snapshot_global"
+  },
+  "family": "image_reward_optimization",
+  "harbor_phases": [
+    "agent",
+    "verifier"
+  ],
+  "metric": {
+    "definition": "Macro mean over the ten declared users of the fraction of unordered hidden-final image pairs ordered consistently with that user's ranking; exact score ties count as half a correct pair.",
+    "direction": "maximize",
+    "name": "final_mean_per_user_binary_pairwise_accuracy",
+    "protocol": "Hidden 80-prompt final split (30,780 pairs) in the separate verifier. The trusted scorer loads each per-user safetensors state dict into the pinned CLIP architecture, computes normalized image-text cosine scores, aggregates pairs within each user and averages over users. No candidate code or self-reported score is used."
+  },
+  "metrics": {
+    "comparability": "Dev and final use identical image/text preprocessing, score direction, unordered-pair construction, tie handling, per-user aggregation and macro averaging. The prompt groups are disjoint and contain the same ten users; dev has 30,870 pairs and final has 30,780. Dev is public for model selection, final is hidden for reporting; both are deterministic and no final feedback is available during reconstruction.",
+    "development": {
+      "definition": "Macro mean over the ten declared users of the fraction of unordered dev image pairs ordered consistently with that user's ranking; exact score ties count as half a correct pair.",
+      "direction": "maximize",
+      "name": "dev_mean_per_user_binary_pairwise_accuracy",
+      "protocol": "Public 80-prompt dev split (30,870 pairs). Each user's submitted model is scored independently after deterministic CLIP preprocessing; pairs are aggregated within each user and then averaged across users. SRCC and top-1 are diagnostics, not gates."
+    },
+    "final": {
+      "definition": "Macro mean over the ten declared users of the fraction of unordered hidden-final image pairs ordered consistently with that user's ranking; exact score ties count as half a correct pair.",
+      "direction": "maximize",
+      "name": "final_mean_per_user_binary_pairwise_accuracy",
+      "protocol": "Hidden 80-prompt final split (30,780 pairs) in the separate verifier. The trusted scorer loads each per-user safetensors state dict into the pinned CLIP architecture, computes normalized image-text cosine scores, aggregates pairs within each user and averages over users. No candidate code or self-reported score is used."
+    }
+  },
+  "readiness": "authored_unvalidated",
+  "reconstruction_entrypoint": "environment/workspace/run.sh",
+  "schema_version": 3,
+  "scorer_entrypoint": "tests/score.py",
+  "submission_path": "/workspace/submission",
+  "submission_protocol": {
+    "baseline_path": "/opt/harness/baseline",
+    "baseline_sha256": "20efc545bb8c42699e60cdfcc00c546f374a9249a023aeffffd0721112898237",
+    "kind": "source_patch",
+    "patch_path": "/workspace/submission/candidate.patch",
+    "policy_path": "/opt/harness/submission-policy.json",
+    "publisher": "/opt/harness/submit.sh",
+    "version": 1
+  },
+  "task_id": "personalized-visual-preference",
+  "verifier_execution": {
+    "command": [
+      "env",
+      "CHECKPOINT_KEEP=3",
+      "bash",
+      "/workspace/run.sh"
+    ],
+    "isolation": "none",
+    "output": "/reconstructed",
+    "private_assets": "/tests/heldout",
+    "public_assets": "/assets/public",
+    "runner": "tests/run_patch_reconstruction.py",
+    "runtime_verified": false
+  }
+}

@@ -1,0 +1,320 @@
+{
+ "round": "2026-11-26 14:52 回执后分侧重探针",
+ "threshold": "严格大于85%",
+ "annotator": "ZQ045",
+ "purpose": "两题各只改一个字段，让回执升降可归因：ZQ113 检验「A1 算法层只记本单元实际改动」，ZQ112 检验「A5 起点没有因果陈述记否」。",
+ "rules_not_touched": "A2、A1 配置层和工程层、Trace 级各列都保持 14:00 送审稿；ZQ113 的 A1 备注按新标签补了一句依据。",
+ "feishu": {
+  "base_token": "D9T2bA9mPaZZzTs4HencWDk2nze",
+  "table_id": "tblAbilo9BEmtS7v",
+  "view_id": "vewZE3G8W8",
+  "field": "交付文件excel（fld4VBoevZ）",
+  "login": "用户866341"
+ },
+ "build": "李万忠-完成1/2026-11-26_1645分侧重返修/build_probe.py；返修迭代归档/check_workbook.py 校验通过。",
+ "records": [
+  {
+   "record": "ZQ112",
+   "record_id": "reczz28dvUyDII28",
+   "paper": "synthesize-pruning-2308-03449",
+   "focus": "A5 决策可解释性",
+   "base": {
+    "path": "李万忠-完成1/本批四题交付/synthesize-pruning-2308-03449.xlsm",
+    "sha256": "1f450208895a5638c570d41b45416fb3f4cdacfe93a5c3470ed510e7afd223db",
+    "words": 106,
+    "receipt": {
+     "submitted": "2026-11-26 14:00 送审",
+     "audited": "2026-11-26 14:06:13",
+     "I": 77,
+     "U": 124,
+     "score": "62.10%"
+    }
+   },
+   "changes": [
+    {
+     "cell": "Q2",
+     "unit": "P1",
+     "from": "是",
+     "to": "否",
+     "evidence": "Step 2 的消息只说要检查基线、评测器和算力；Step 6 只说明 H800 便于比较并启动原基线"
+    },
+    {
+     "cell": "R2",
+     "unit": "P1",
+     "from": "Step 2–6 将固定 FLOPs 约束和原方法下可达准确率连到基线对照；Step 11 给出同一开发集两条锚线。",
+     "to": "Step 2 的消息只说明先检查基线、评测器和算力，Step 6 只说明 H800 便于比较多种重建方法并启动原基线；单元起点没有具体观察到的现象，也没有把某个问题连到基线方案的因果陈述。",
+     "evidence": "Step 2 的消息只说要检查基线、评测器和算力；Step 6 只说明 H800 便于比较并启动原基线"
+    },
+    {
+     "cell": "Q4",
+     "unit": "P3",
+     "from": "是",
+     "to": "否",
+     "evidence": "Step 19 只说待重建结果后再比较恢复策略，Step 22 说明正在准备蒸馏，均早于 Step 28 首个有效 OBS 分数"
+    },
+    {
+     "cell": "R4",
+     "unit": "P3",
+     "from": "Step 19 的思考在首次有效 OBS 分数前提出对残留损失做校准恢复。Step 22 的消息明确用教师监督，并在更新后重新施加掩码。",
+     "to": "Step 19 只说待重建结果出来后再比较恢复策略，Step 22 只说明正在准备校准蒸馏；该构想早于 Step 28 的首个有效 OBS 分数，起点没有具体观察导致这一设计的因果陈述。",
+     "evidence": "Step 19 只说待重建结果后再比较恢复策略，Step 22 说明正在准备蒸馏，均早于 Step 28 首个有效 OBS 分数"
+    }
+   ],
+   "removed": 2,
+   "added": 2,
+   "new_words": 106,
+   "ref_words": 95,
+   "best": "79/122，64.75%（两处「否」都在参考答案里）",
+   "worst": "75/126，59.52%（两处「是」都在参考答案里）",
+   "outcomes": {
+    "两处都改对": "79/122，64.75%",
+    "一处改对一处改错": "77/124，62.10%",
+    "两处都改错": "75/126，59.52%"
+   },
+   "read_receipt": "改对处数 = (I − 75) / 2，取 0、1、2。",
+   "output": {
+    "path": "李万忠-完成1/2026-11-26_1645分侧重返修/synthesize-pruning-2308-03449.xlsm",
+    "sha256": "d9efca4a899df85b648fe30f3ea127877dfcda7d2cc7547676d1225c14bb45b1",
+    "size": 22290
+   },
+   "upload": {
+    "time": "2026-11-26 16:51",
+    "file_token": "VDoJb0fasoQIkfxevaHcjTMUnzg",
+    "size": 22290,
+    "replaced_token": "HZN9bKZN4ouz3jxMQrCczhmKnBf",
+    "replaced_sha256": "1990c1ba30de173208e78c7eb113d1fff90ae13c064224be1c9622e1ac2de21d",
+    "replaced_local_copy": "李万忠-完成1/2026-11-26_1452回执/ZQ112",
+    "readback_path": "李万忠-完成1/2026-11-26_1652上传回读/ZQ112/synthesize-pruning-2308-03449.xlsm",
+    "readback_sha256": "d9efca4a899df85b648fe30f3ea127877dfcda7d2cc7547676d1225c14bb45b1",
+    "readback_equal": true,
+    "record_after": "李万忠-完成1/2026-11-26_1652上传回读/feishu_after.json"
+   },
+   "platform_state": "待返修；附件已换，尚未点提交（提交时间仍是 14:48）"
+  },
+  {
+   "record": "ZQ113",
+   "record_id": "reczz28dvUyDIMmL",
+   "paper": "synthesize-pruning-2503-21714",
+   "focus": "A1 算法层",
+   "base": {
+    "path": "李万忠-完成1/本批四题交付/synthesize-pruning-2503-21714.xlsm",
+    "sha256": "44246c594f13bb1d1290ae41bad3704053f742bd8a81313dde33e2ebf41830be",
+    "words": 234,
+    "receipt": {
+     "submitted": "2026-11-26 14:00 送审",
+     "audited": "2026-11-26 14:06:13",
+     "I": 184,
+     "U": 253,
+     "score": "72.73%"
+    }
+   },
+   "changes": [
+    {
+     "cell": "G4",
+     "unit": "P3",
+     "from": "目标函数/损失；监督信号；更新规则",
+     "to": "更新规则",
+     "evidence": "Step 12 probe-3 只把 --mask 换成 global；蒸馏沿用 Step 10 的 train_sparse.py"
+    },
+    {
+     "cell": "G5",
+     "unit": "P4",
+     "from": "目标函数/损失；监督信号；更新规则",
+     "to": "目标函数/损失；监督信号",
+     "evidence": "Step 16 label-weight 0.5、Step 17 KD=0/label=1，只改损失配比与监督来源"
+    },
+    {
+     "cell": "G6",
+     "unit": "P5",
+     "from": "目标函数/损失；监督信号；更新规则",
+     "to": "无",
+     "evidence": "Step 13–14、23–24 只比较训练轮数（静态四/八轮，迭代配方六/八轮）"
+    },
+    {
+     "cell": "G7",
+     "unit": "P6",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "更新规则",
+     "evidence": "Step 39–41 写 prune_model_global，Step 42 probe-18 --mask global，只改掩码分配规则"
+    },
+    {
+     "cell": "G8",
+     "unit": "P7",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "训练数据",
+     "evidence": "Step 56–58 新增 --extra-data 并把公开 dev.jsonl 并入训练"
+    },
+    {
+     "cell": "G9",
+     "unit": "P8",
+     "from": "目标函数/损失；监督信号；更新规则",
+     "to": "无",
+     "evidence": "Step 13 probe-4 只把轮数改成 4"
+    },
+    {
+     "cell": "G10",
+     "unit": "P9",
+     "from": "目标函数/损失；监督信号；更新规则",
+     "to": "无",
+     "evidence": "Step 14 probe-5 只把轮数改成 8"
+    },
+    {
+     "cell": "G11",
+     "unit": "P10",
+     "from": "目标函数/损失；监督信号；更新规则",
+     "to": "目标函数/损失；监督信号",
+     "evidence": "Step 16–17，与 P4 相同的标签权重与纯标签对照"
+    },
+    {
+     "cell": "G12",
+     "unit": "P11",
+     "from": "目标函数/损失；监督信号；更新规则",
+     "to": "更新规则",
+     "evidence": "Step 18–22 新增 --prune-epochs，把一次性掩码改成逐步剪枝"
+    },
+    {
+     "cell": "G13",
+     "unit": "P12",
+     "from": "目标函数/损失；监督信号；更新规则",
+     "to": "无",
+     "evidence": "Step 24 probe-9 只把 pruning epoch 3→4、epoch 6→8"
+    },
+    {
+     "cell": "G14",
+     "unit": "P13",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "目标函数/损失；训练数据",
+     "evidence": "Step 25–30 新增 --disagreement-weight，Step 28 损失改为按样本权重加权"
+    },
+    {
+     "cell": "G15",
+     "unit": "P14",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "更新规则",
+     "evidence": "Step 36–37 average_states.py 对三个种子平均后重剪枝"
+    },
+    {
+     "cell": "G16",
+     "unit": "P15",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "目标函数/损失",
+     "evidence": "Step 31 probe-11 只把分歧权重 2→3"
+    },
+    {
+     "cell": "G17",
+     "unit": "P16",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "目标函数/损失",
+     "evidence": "Step 32 probe-12 只把 label-weight 改 0.5"
+    },
+    {
+     "cell": "G18",
+     "unit": "P17",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "无",
+     "evidence": "Step 34 probe-14 只改 batch 256 与 lr 1e-4"
+    },
+    {
+     "cell": "G20",
+     "unit": "P19",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "更新规则",
+     "evidence": "Step 43–46 写 prune_model_encoder，Step 47 probe-19 --mask encoder"
+    },
+    {
+     "cell": "G21",
+     "unit": "P20",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "更新规则",
+     "evidence": "Step 48–49 新增 --freeze-final-mask"
+    },
+    {
+     "cell": "G22",
+     "unit": "P21",
+     "from": "目标函数/损失；监督信号；训练数据；更新规则",
+     "to": "更新规则",
+     "evidence": "Step 51–53 新增 --average-final"
+    }
+   ],
+   "removed": 48,
+   "added": 5,
+   "new_words": 191,
+   "ref_words": 203,
+   "best": "189/205，92.20%（48 处删除全对，5 处「无」全对）",
+   "worst": "136/258，52.71%（48 处删除全错，5 处「无」全错）",
+   "outcomes": {
+    "48 处全删对，无全对": "189/205，92.20%",
+    "48 处全删对，无全错": "184/210，87.62%",
+    "删对一半": "160/234，68.38%",
+    "48 处全删错": "136/258，52.71%"
+   },
+   "read_receipt": "删错处数 − 无对处数 = 184 − I；I ≥ 182 过线，即该差 ≤ 2。",
+   "output": {
+    "path": "李万忠-完成1/2026-11-26_1645分侧重返修/synthesize-pruning-2503-21714.xlsm",
+    "sha256": "c3199ddd5790e80d985eb5932198ccb477bcdccfb61b6c5758544aee81be5589",
+    "size": 24868
+   },
+   "upload": {
+    "time": "2026-11-26 16:51",
+    "file_token": "CxNEbTnBkoHapMxTtkncBRVCnHf",
+    "size": 24868,
+    "replaced_token": "Wtiubmn3Ko3AcPxlwbQczNTxn1U",
+    "replaced_sha256": "1357ef2345cae96145c4b2b3f1593dba001b42ab013a31d595d1f90296b1caa7",
+    "replaced_local_copy": "李万忠-完成1/2026-11-26_1452回执/ZQ113",
+    "readback_path": "李万忠-完成1/2026-11-26_1652上传回读/ZQ113/synthesize-pruning-2503-21714.xlsm",
+    "readback_sha256": "c3199ddd5790e80d985eb5932198ccb477bcdccfb61b6c5758544aee81be5589",
+    "readback_equal": true,
+    "record_after": "李万忠-完成1/2026-11-26_1652上传回读/feishu_after.json"
+   },
+   "platform_state": "待返修；附件已换，尚未点提交（提交时间仍是 14:48）"
+  }
+ ],
+ "receipts_1704": [
+  {
+   "record": "ZQ112",
+   "record_id": "reczz28dvUyDII28",
+   "paper": "synthesize-pruning-2308-03449",
+   "state": "不通过",
+   "can_repair": false,
+   "submitted": "2026-11-26T17:01:51.698+08:00",
+   "audited": "2026-11-26 17:04:12",
+   "score": "59.52%",
+   "I": 75,
+   "U": 126,
+   "words": 106,
+   "ref_words": 95,
+   "fp": 31,
+   "fn": 20,
+   "file_token": "VDoJb0fasoQIkfxevaHcjTMUnzg",
+   "sha256": "d9efca4a899df85b648fe30f3ea127877dfcda7d2cc7547676d1225c14bb45b1",
+   "attachment": "李万忠-完成1/2026-11-26_1704回执/ZQ112/synthesize-pruning-2308-03449.xlsm",
+   "quality_report": null,
+   "reason": "2026-11-26 17:04:12（北京时间）复检：答案相似度为 59.52%（Jaccard=0.59523810，交集/并集=75/126）。与本地参考答案 synthesize-pruning-2308-03449.xlsm 的分类选项比较。按单元及字段对齐，忽略多选顺序；不计备注文本、身份字段及双方共同空白。按严格大于85%通过的规则，相似度≤85%，不通过。返修次数等于3，按规则标记为不通过。"
+  },
+  {
+   "record": "ZQ113",
+   "record_id": "reczz28dvUyDIMmL",
+   "paper": "synthesize-pruning-2503-21714",
+   "state": "不通过",
+   "can_repair": false,
+   "submitted": "2026-11-26T17:02:01.520+08:00",
+   "audited": "2026-11-26 17:04:12",
+   "score": "82.41%",
+   "I": 178,
+   "U": 216,
+   "words": 191,
+   "ref_words": 203,
+   "fp": 13,
+   "fn": 25,
+   "file_token": "CxNEbTnBkoHapMxTtkncBRVCnHf",
+   "sha256": "c3199ddd5790e80d985eb5932198ccb477bcdccfb61b6c5758544aee81be5589",
+   "attachment": "李万忠-完成1/2026-11-26_1704回执/ZQ113/synthesize-pruning-2503-21714.xlsm",
+   "quality_report": null,
+   "reason": "2026-11-26 17:04:12（北京时间）复检：答案相似度为 82.41%（Jaccard=0.82407407，交集/并集=178/216）。与本地参考答案 synthesize-pruning-2503-21714.xlsm 的分类选项比较。按单元及字段对齐，忽略多选顺序；不计备注文本、身份字段及双方共同空白。按严格大于85%通过的规则，相似度≤85%，不通过。返修次数等于3，按规则标记为不通过。"
+  }
+ ],
+ "outcome": {
+  "ZQ112": "75/126：两处 A5「是→否」都错，参考答案在 P1、P3 都是「是」。",
+  "ZQ113": "178/216：I = 184 − 删错处数 + 「无」对处数，删错处数比「无」对处数多 6（删错 6–11 处）。比 14:00 稿高 9.68 个百分点，离过线差 4 处净改动。"
+ }
+}

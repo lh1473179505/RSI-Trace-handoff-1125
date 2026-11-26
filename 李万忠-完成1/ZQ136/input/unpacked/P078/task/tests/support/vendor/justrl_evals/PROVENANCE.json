@@ -1,0 +1,30 @@
+{
+  "vendored_file": "utils.py",
+  "sha256": "04f7a0328be18409b55836f7a794dd31fbc982d5870bc542a8fe7c91f9490d7f",
+  "git_blob_sha1": "96987f7bbb8054862a73a62588c05bf031b039ed",
+  "bytes": 14545,
+  "copied_verbatim": true,
+  "local_modifications": "none; byte-identical to the upstream blob named below",
+  "obtained_from": {
+    "repository": "https://github.com/thunlp/JustRL",
+    "path": "evals/utils.py",
+    "commit": "cf444e9920b599c865ee6742c88dc162dcabcec2",
+    "blob_url": "https://github.com/thunlp/JustRL/blob/cf444e9920b599c865ee6742c88dc162dcabcec2/evals/utils.py",
+    "verified_primary_git_blob": true,
+    "retrieved_at": "2026-10-21T16:40:44.694907+00:00"
+  },
+  "upstream_lineage": [
+    "the file's own header credits Hendrycks' MATH answer normalisation (mathd) and a sympy-based answer checker",
+    "vendored unchanged from the public JustRL evaluation utilities"
+  ],
+  "license": "no license header in this file; the upstream repository's licence terms were not fetched or verified on this host. Public, generic upstream attribution only; redistribution terms are unconfirmed and recorded as a remaining item.",
+  "what_it_is": "grade_answer_verl: extract the last \\boxed{...} from the completion (and from the reference if it is boxed), then accept if mathd normalisation matches OR the sympy-based checker says equal.",
+  "why_this_grader": "It is the final-answer grader actually loaded by the read-only upstream math RL reference task in reference/ai4ai, so the development tier, the formal tier and the CPU checks all use one established upstream implementation instead of rules written for this batch.",
+  "runtime_dependencies": ["sympy", "pylatexenc", "antlr4 runtime only if _parse_latex is reached"],
+  "not_claimed": [
+    "It is not identical to math-verify. A requirements file listing math-verify does not mean math-verify produced a score; this file is what the reference evaluator calls.",
+    "Scores produced with it are not comparable with published numbers produced by a different comparator (math-verify, PRM800K/prime_math, or a model judge).",
+    "Percent and unit conventions are upstream behaviour, not a defect to be patched here: both this grader and math-verify's default accept 50\\% against 50. No rule in it was rewritten."
+  ],
+  "measured_behaviour_on_this_host": "logs/review/mathgrade-protocol-probe.json (CPU only, no model loaded)"
+}

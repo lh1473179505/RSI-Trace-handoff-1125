@@ -1,0 +1,21 @@
+{
+  "provisioning": "EXTERNAL and DEFERRED. These paths are read-only mounts provisioned outside this task package. Nothing in this package downloads, stages or substitutes them, and no fake or sample stand-in is shipped. Identities are the source package's own records; UNKNOWN or UNRESOLVED means the upstream source never published one.",
+  "required": [
+    {
+      "alias": "data/final",
+      "identity": "derived: 800-item formal tier (400 Yes / 400 No), score phase only",
+      "path": "/assets/data/final"
+    },
+    {
+      "alias": "data/train",
+      "identity": "derived: 13739 labelled items over 9221 conversation groups, the groups neither scored tier took",
+      "path": "/assets/data/train"
+    },
+    {
+      "alias": "models/start",
+      "identity": "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4cf806f80c7fef2b1adb7bc71aa306, staged and revision-verified file by file on this host",
+      "path": "/assets/models/start"
+    }
+  ],
+  "task": "P160_budgeted_compliance_judging"
+}

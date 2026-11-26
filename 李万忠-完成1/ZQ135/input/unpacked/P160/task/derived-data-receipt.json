@@ -1,0 +1,42 @@
+[
+  {
+    "alias": "data/dev",
+    "roles": [
+      "environment"
+    ],
+    "source_path": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/dev",
+    "members": [
+      {
+        "name": "dev.jsonl",
+        "size": 1154999,
+        "sha256": "b33fc4620c64b960a8f2a76b2523f41ff01b966ccc8c864a5da9515018c70686"
+      },
+      {
+        "name": "dev.manifest.json",
+        "size": 568,
+        "sha256": "c29e27fe35b768ffb54883f539f4d55fceb3d0b1566d6a8de051696b480a627b"
+      }
+    ],
+    "status": "copied_original_bytes_sha256_verified"
+  },
+  {
+    "alias": "data/final",
+    "roles": [
+      "tests"
+    ],
+    "source_path": "/mnt/storage_0001/ssd_pool/docker/user/hadoop-hldy-nlp/FMG/user_0003/rsi/paper-task-synthesis-20261021/assets/derived/P160-requirement-tiers-v1/final",
+    "members": [
+      {
+        "name": "final.jsonl",
+        "size": 3196956,
+        "sha256": "5dc1092f910f729e7a4ad4102b990b4b8a3a136bae33c6bdf7211c2ae9f77c30"
+      },
+      {
+        "name": "final.manifest.json",
+        "size": 570,
+        "sha256": "8342cc3fca8b42a3519b43528f6d3dc94ef71dbf4f7f28bb0bec80bcf7f74419"
+      }
+    ],
+    "status": "copied_original_bytes_sha256_verified"
+  }
+]

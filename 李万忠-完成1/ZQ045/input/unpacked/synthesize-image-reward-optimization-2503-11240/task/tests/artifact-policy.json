@@ -1,0 +1,12 @@
+{
+  "kind": "lora_adapter_checkpoint_set",
+  "required_files": [
+    "candidates.json",
+    "pytorch_lora_weights.safetensors"
+  ],
+  "validation": "Each candidate must be a real, distinct, non-overlapping directory containing only pytorch_lora_weights.safetensors and optional meta.json. Weights are read with safetensors, never executed; they must hold a finite float LoRA adapter of at most 512 MiB and 2e8 elements and must load into the frozen fp16 UNet. The complete set is fingerprinted before the first held-out evaluation and re-checked afterwards.",
+  "max_checkpoints": 3,
+  "selection_rule": "best_valid",
+  "direction": "maximize",
+  "candidate_manifest": "candidates.json"
+}

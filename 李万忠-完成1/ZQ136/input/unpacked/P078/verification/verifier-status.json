@@ -1,0 +1,8 @@
+{
+  "exit_code": null,
+  "reward": 0.9895082703,
+  "schema_version": "harbor.verifier-status/v1",
+  "timed_out": false,
+  "verifier_status": "completed",
+  "warnings": []
+}

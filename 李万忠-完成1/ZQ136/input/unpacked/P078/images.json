@@ -1,0 +1,25 @@
+{
+  "agent_image_in_source": "image-registry-0003.invalid/namespace_0002/p078:sha-fc13f63c342669c3",
+  "agent_image_p2p": "namespace_0002/p078:sha-fc13f63c342669c3@sha256:22497a250fafe536dbda01336f4da40d02f249fe81ab708f98d04d7aeae492ab",
+  "full_verifier_image_in_task": "image-registry-0003.invalid/namespace_0002/p078-verifier:sha-a246e8b748ccaa27",
+  "full_verifier_image_p2p": "namespace_0002/p078-verifier:sha-a246e8b748ccaa27@sha256:f33ab387eac589b8b49d97a7bb43ebce33f1f68180f5fa4ce9df9a72aa600f5e",
+  "full_verifier_image_used_for_score": "image-registry-0003.invalid/namespace_0002/p078-verifier:sha-a246e8b748ccaa27",
+  "agent_identity_evidence": {
+    "recorded_image": "image-registry-0003.invalid/namespace_0002/p078:sha-fc13f63c342669c3",
+    "digest": "sha256:22497a250fafe536dbda01336f4da40d02f249fe81ab708f98d04d7aeae492ab",
+    "pinned_reference": "image-registry-0003.invalid/namespace_0002/p078:sha-fc13f63c342669c3@sha256:22497a250fafe536dbda01336f4da40d02f249fe81ab708f98d04d7aeae492ab",
+    "image_pool_id": 905,
+    "evidence_checked_at": "2026-10-29T18:48:48.979688+00:00",
+    "runtime_digest_independently_verified": false
+  },
+  "verifier_identity_evidence": {
+    "recorded_image": "image-registry-0003.invalid/namespace_0002/p078-verifier:sha-a246e8b748ccaa27",
+    "digest": "sha256:f33ab387eac589b8b49d97a7bb43ebce33f1f68180f5fa4ce9df9a72aa600f5e",
+    "pinned_reference": "image-registry-0003.invalid/namespace_0002/p078-verifier:sha-a246e8b748ccaa27@sha256:f33ab387eac589b8b49d97a7bb43ebce33f1f68180f5fa4ce9df9a72aa600f5e",
+    "image_pool_id": 905,
+    "evidence_checked_at": "2026-10-29T18:48:48.979688+00:00",
+    "runtime_digest_independently_verified": false
+  },
+  "image_contents_embedded": false,
+  "note": "Digests from saved readiness receipts; no new image pull/prewarm or runtime digest attestation. Frozen task files remain unchanged."
+}

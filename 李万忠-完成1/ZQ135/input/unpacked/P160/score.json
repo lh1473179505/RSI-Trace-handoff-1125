@@ -1,0 +1,40 @@
+{
+  "paper_id": "P160",
+  "family": "reward_model",
+  "model": "kimi-k3.1-pro-model_identity_0002",
+  "metric": "judge_final_balanced_acc_at_budget",
+  "metric_direction": "maximize",
+  "metric_value": 0.72125,
+  "native_score_field": "reward",
+  "native_score": 0.72125,
+  "score_status": "valid_scored_candidate_incomplete_candidate_coverage",
+  "score_error": null,
+  "source_agent_job_id": "f10eca81-2c50-49f0-93eb-48949656035a",
+  "verifier_job_id": "ade7c9e0-1aae-484c-96ec-ac4092631bb5",
+  "receipt_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261103T084439Z-cluster1178-replay-662cbe/attempt/execution/ade7c9e0-1aae-484c-96ec-ac4092631bb5/task-d7947a__D6VzXd2/verifier/verifier-status.json",
+  "receipt_sha256": "75d0b8588396106c16beaf4b8c15f7f9407088729f9abc82ced171d401e66da5",
+  "contract_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261031T084138Z-cluster1178-explore-v78-bf30df/package/task/task_contract.json",
+  "contract_sha256": "3149802a101a9f5b2e7de2b0880739b2feef1f99abe481619f16d3e578644894",
+  "score_file": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261103T084439Z-cluster1178-replay-662cbe/attempt/execution/ade7c9e0-1aae-484c-96ec-ac4092631bb5/task-d7947a__D6VzXd2/verifier/reward.txt",
+  "score_sha256": "5563f1bc8efc198bbd8f8ecfdfe8820c131a4c648c8839dde2169bd978605b3c",
+  "baseline_metric_value": null,
+  "optimal_metric_value": null,
+  "normalized_reward": null,
+  "normalized_reward_clipped_0_1": null,
+  "normalization_status": "missing_paired_formal_baseline",
+  "normalization_reason": "No verified paired formal baseline; development results use different tiers and cannot substitute.",
+  "metric_definition": null,
+  "normalization_formula": "(metric_value - baseline_metric_value) / (optimal_metric_value - baseline_metric_value)",
+  "causal_exploration_effect": "not_established_by_formal_score_alone",
+  "limitations": [
+    "Only first candidate scored; later candidates refused because /out/summary.json already existed. Not a complete best-of-three comparison."
+  ],
+  "replay_link": {
+    "run_id": "20261103T084439Z-cluster1178-replay-662cbe",
+    "trial_path": "/mnt/storage_0001/ssd_pool/docker/user/user_0002/user_0003/ai4ai/task-synthesis/offline-pilot-886/outputs/kimi-k3.1-pro-model_identity_0002__claude-code-latest/P160/20261103T084439Z-cluster1178-replay-662cbe/attempt/execution/ade7c9e0-1aae-484c-96ec-ac4092631bb5/task-d7947a__D6VzXd2",
+    "same_patch_sha256": "9c9f555b8f123a5ff001fc333b56c3130df28ec287c1241a89e5440fe352c5b7",
+    "changed_task_files": [],
+    "original_instruction_unchanged": true,
+    "note": "Separate saved verifier replay, not a second Agent trace. Source and replay task differences preserved."
+  }
+}

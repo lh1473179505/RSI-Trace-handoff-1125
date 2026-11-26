@@ -1,0 +1,44 @@
+schema_version = "1.3"
+artifacts = [ "/workspace/submission",]
+
+[task]
+name = "harbor/encoder-structured-pruning"
+description = "Structured compression of a fixed fine-tuned BERT-base encoder under a fixed FLOPs budget, scored on held-out QNLI accuracy."
+keywords = [ "pruning", "structured-sparsity", "encoder", "qnli", "retraining-free",]
+[[task.authors]]
+name = "Harbor Task Authoring Pipeline"
+
+[metadata]
+family = "pruning"
+readiness = "authored_unvalidated"
+inner_gpu = "H800-80G"
+runtime = "not_run"
+
+[agent]
+timeout_sec = 14400
+network_mode = "no-network"
+
+[verifier]
+timeout_sec = 45900
+network_mode = "no-network"
+environment_mode = "separate"
+
+[environment]
+docker_image = "image-registry-0003.invalid/namespace_0002/paperloop-cpu90-aac961afd2a4c4a76a2c35f0@sha256:0b0c22f9243ee7872869e58621499aced5273714c1042858aa26d1f72752aa85"
+build_timeout_sec = 7200
+cpus = 8
+memory_mb = 65536
+storage_mb = 131072
+gpus = 1
+gpu_types = [ "H800-80G",]
+network_mode = "no-network"
+
+[verifier.environment]
+docker_image = "image-registry-0003.invalid/namespace_0002/paperloop-cpu90-aac961afd2a4c4a76a2c35f0-verifier@sha256:e5232801cb0ece14ffd9944aeeba333610cc8d84073facd4489725b8ac3d23c2"
+build_timeout_sec = 7200
+cpus = 8
+memory_mb = 65536
+storage_mb = 131072
+gpus = 1
+gpu_types = [ "H800-80G",]
+network_mode = "no-network"
